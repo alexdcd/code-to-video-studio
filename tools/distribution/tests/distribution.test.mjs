@@ -162,6 +162,42 @@ test("font files resolve to the intended effective distribution tiers", () => {
   }
 });
 
+test("tracking and captions stay out of the public tier until their complete package is promoted", () => {
+  const paths = ["kit/lib/seguimiento.js", "kit/lib/captions.js", "kit/lib/captions.css", "kit/lib/hud.css", "tools/tracking/seguir.py"];
+  for (const file of paths) {
+    if (!fs.existsSync(path.join(REPO_ROOT, file))) continue;
+    assert.equal(resolveTier(file, { policy: repositoryPolicy }).tier, "private", `${file} is private until explicitly promoted`);
+    assert.equal(publicManifest?.shared.some(item => item.private === file), false, `${file} is not transferred by the public manifest`);
+  }
+});
+
+test("project-specific guides and rocket models stay private; generic helpers remain explicit public candidates", () => {
+  const privatePaths = [
+    "kit/lib/three-cohetes.js",
+    "docs/cohetes-3d.md",
+    "docs/hud-tecnico.md",
+    "docs/subtitulos-tipo-ejemplo.md",
+    "docs/primera-version-calidad.md",
+    "docs/traspaso-starship-captura-nave.md",
+  ];
+  const isMapped = file => [
+    ...(publicManifest?.shared ?? []),
+    ...(publicManifest?.sharedPackages ?? []),
+  ].some(item => file === item.private || file.startsWith(`${item.private}/`));
+
+  for (const file of privatePaths) {
+    if (!fs.existsSync(path.join(REPO_ROOT, file))) continue;
+    assert.equal(resolveTier(file, { policy: repositoryPolicy }).tier, "private", `${file} is scoped or incomplete`);
+    assert.equal(isMapped(file), false, `${file} is not transferred by the public manifest`);
+  }
+
+  for (const file of ["kit/lib/texto-particulas.js", "docs/texto-particulas.md", "scripts/voz-srt.py", "docs/publicacion.md"]) {
+    if (!fs.existsSync(path.join(REPO_ROOT, file))) continue;
+    assert.equal(resolveTier(file, { policy: repositoryPolicy }).tier, "public", `${file} is a generic public candidate`);
+    assert.equal(isMapped(file), false, `${file} is only eligible; publication still requires an explicit mapping`);
+  }
+});
+
 test("unsafe distributable text catches secrets and machine paths", () => {
   const fakeMacPath = ["", "Users", "alexdc", "Dev", "project"].join("/");
   const fakeGithubToken = ["ghp", "1234567890123456789012345"].join("_");

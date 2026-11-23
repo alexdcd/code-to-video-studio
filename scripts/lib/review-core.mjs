@@ -244,6 +244,34 @@ export function declaredAudioFromBrief(brief) {
 
 // Lee la columna «Subtítulo»/«Subtitle» del STORYBOARD (sí/no · motivo) y devuelve los tramos sin subtítulo
 // (para `ocultar` en MAFIA.subs) y el aviso que corresponda a la norma «subtítulos solo cuando aportan».
+export const DENSITY_SECONDS = 8;
+
+// Escenas de más de 10 s cuyo «Evento / cambio» no fecha suficientes momentos: son las que luego se quedan quietas.
+// Cuenta instantes escritos en la celda (`49–64 s`, «en 23,5 s», `266,2 s`); pide uno por cada ~8 s.
+export function parseStoryboardDensity(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  const headerIndex = lines.findIndex(line => /^\|.*(?:Tiempo|Time).*\|/i.test(line));
+  if (headerIndex < 0) return [];
+  const headers = lines[headerIndex].split("|").slice(1, -1).map(cell => cell.trim().toLowerCase());
+  const timeIndex = headers.findIndex(cell => /^(tiempo|time)\b/.test(cell));
+  const eventIndex = headers.findIndex(cell => /^(evento|event)\b/.test(cell));
+  if (timeIndex < 0 || eventIndex < 0) return [];
+  const thin = [];
+  for (const line of lines.slice(headerIndex + 1)) {
+    if (!line.startsWith("|")) break;
+    if (/^\|\s*:?-+/.test(line)) continue;
+    const cells = line.split("|").slice(1, -1).map(cell => cell.trim());
+    const range = (cells[timeIndex] ?? "").match(/(-?\d+(?:[.,]\d+)?)\s*(?:–|—|−|\bto\b|-)\s*(-?\d+(?:[.,]\d+)?)/i);
+    if (!range) continue;
+    const seconds = Number(range[2].replace(",", ".")) - Number(range[1].replace(",", "."));
+    if (!(seconds > 10)) continue;
+    const moments = new Set([...(cells[eventIndex] ?? "").matchAll(/(\d+(?:[.,]\d+)?)(?:\s*(?:–|—|-)\s*\d+(?:[.,]\d+)?)?\s*s\b/g)].map(match => match[1])).size;
+    const needed = Math.floor(seconds / DENSITY_SECONDS);
+    if (moments < needed) thin.push({ label: (cells[0] ?? "").replace(/\*/g, "").slice(0, 40), seconds, moments, needed });
+  }
+  return thin;
+}
+
 export function parseStoryboardSubtitles(markdown) {
   const lines = markdown.split(/\r?\n/);
   const headerIndex = lines.findIndex(line => /^\|.*(?:Tiempo|Time).*\|/i.test(line));

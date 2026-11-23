@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import test from "node:test";
+import { rutaChrome } from "./lib/browser.mjs";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
@@ -233,7 +233,7 @@ test("fx pixelar renderiza píxeles seek-safe y restaura el estado real del canv
   });
   let browser;
   try {
-    const chromePath = execFileSync("pnpm", ["exec", "hyperframes", "browser", "path"], { encoding: "utf8" }).trim();
+    const chromePath = rutaChrome();
     browser = await puppeteer.launch({
       executablePath: chromePath,
       headless: true,

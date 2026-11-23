@@ -419,7 +419,8 @@
        subs.oculto(ocultar)      → función t → true si en t el subtítulo debe estar apagado
        subs.grupos(voz)          → grupos de ≤3 palabras con { pal, ini, fin }
        subs.frases(voz, {max})   → frases completas de ≤ max caracteres (48 por defecto: una o dos líneas), con { pal, ini, fin }.
-                                   Corta en el punto final, prefiere la coma y reparte el resto en trozos parejos (nunca una palabra suelta).
+                                   Conserva su segmentación histórica; con maxPal/pausa/maxDur/idioma delega en segmentar para captions.
+       subs.segmentar(voz, {max, maxPal, pausa, maxDur, idioma}) → grupos equilibrados que comparten las reglas de captions.
        subs.montar(tl, cont, voz, {ocultar, clase, modo, max}) → subtítulos DOM encendidos/apagados con tl.set
          modo "grupos" (por defecto): grupos de ≤3 palabras, clase «sub-grupo».
          modo "frase": la frase completa a la vez, clase «sub-frase»; todas las palabras atenuadas y solo la hablada en
@@ -458,35 +459,79 @@
       frases(voz, opts = {}) {
         const max = opts.max ?? 48;
         if (!Number.isFinite(max) || max < 10) throw new Error("subs: max debe ser un número de caracteres ≥ 10");
+        const maxPal = opts.maxPal ?? Infinity, pausa = opts.pausa ?? 0, maxDur = opts.maxDur ?? Infinity;
+        if (!(maxPal === Infinity || Number.isInteger(maxPal) && maxPal >= 1)) throw new Error("subs: maxPal debe ser un entero ≥ 1");
+        if (!Number.isFinite(pausa) || pausa < 0) throw new Error("subs: pausa debe ser un número ≥ 0");
+        if (!(maxDur === Infinity || Number.isFinite(maxDur) && maxDur > 0)) throw new Error("subs: maxDur debe ser un número > 0");
         const largo = (a) => a.reduce((s, p) => s + p.t.length, 0) + a.length - 1;
+        const stop = new Set((String(opts.idioma || "es").toLowerCase().startsWith("en")
+          ? "a an the to of for in on at with by from and or but so as because while after before"
+          : "a al ante bajo cabe con contra de del desde durante en entre hacia hasta mediante para por según sin sobre tras el la las los lo un una unas unos y e o u ni que se"
+        ).split(" "));
         const F = [];
         voz.lineas.forEach((ln, li) => {
           const sig = voz.lineas[li + 1], finL = Math.min(ln.fin + 0.3, sig ? sig.inicio - 0.02 : ln.fin + 0.3), mine = [];
-          // 1. Oraciones: se cortan en el punto final (el cierre de comillas o paréntesis cuenta).
+          // 1. Oraciones y pausas: el cierre de comillas/paréntesis cuenta; pausa se activa solo si se pide.
           const oraciones = [];
           let cur = [];
-          ln.palabras.forEach((w) => { cur.push(w); if (/[.?!…]["”»')\]]*$/.test(w.t)) { oraciones.push(cur); cur = []; } });
+          ln.palabras.forEach((w, k) => {
+            cur.push(w);
+            const sigPal = ln.palabras[k + 1], pausaReal = pausa > 0 && sigPal && sigPal.i - w.f >= pausa;
+            if (/[.?!…]["”»')\]]*$/.test(w.t) || pausaReal) { oraciones.push(cur); cur = []; }
+          });
           if (cur.length) oraciones.push(cur);
-          // 2. Cada oración que no cabe se reparte en n trozos parejos de ≤ max caracteres; en cada corte se elige el más
-          //    cercano al tamaño ideal y una coma lo favorece. Una palabra más larga que max queda sola en su trozo.
+          const legada = maxPal === Infinity && pausa === 0 && maxDur === Infinity;
+          if (legada) {
+            oraciones.forEach((or) => {
+              let s = 0;
+              while (s < or.length - 1 && largo(or.slice(s)) > max) {
+                const r = Math.ceil(largo(or.slice(s)) / max), ideal = largo(or.slice(s)) / r;
+                let corte = s + 1, coste = Infinity, voraz = s + 1;
+                for (let e = s + 1; e < or.length; e++) {
+                  const len = largo(or.slice(s, e));
+                  if (len > max && e > s + 1) break;
+                  voraz = e;
+                  if (largo(or.slice(e)) > (r - 1) * max + (r - 2)) continue;
+                  const c = Math.abs(len - ideal) - (/[,;:]$/.test(or[e - 1].t) ? ideal * 0.25 : 0);
+                  if (c < coste) { coste = c; corte = e; }
+                }
+                if (coste === Infinity) corte = voraz;
+                mine.push({ pal: or.slice(s, corte), ini: or[s].i });
+                s = corte;
+              }
+              if (s < or.length) mine.push({ pal: or.slice(s), ini: or[s].i });
+            });
+            mine.forEach((gp, k) => { gp.fin = k + 1 < mine.length ? mine[k + 1].ini : finL; F.push(gp); });
+            return;
+          }
+          // 2. Cada frase que excede los límites se reparte en grupos equilibrados; se evitan cortes después de
+          //    artículos/preposiciones/conectores y se favorece la puntuación intermedia. Un token largo puede ir solo.
           oraciones.forEach((or) => {
             let s = 0;
-            while (s < or.length - 1 && largo(or.slice(s)) > max) {
-              const r = Math.ceil(largo(or.slice(s)) / max), ideal = largo(or.slice(s)) / r;
+            while (s < or.length) {
+              const resto = or.slice(s), duracion = resto.at(-1).f - resto[0].i;
+              const piezas = Math.max(Math.ceil(largo(resto) / max), Math.ceil(resto.length / maxPal), Math.ceil(duracion / maxDur), 1);
+              if (piezas === 1) { mine.push({ pal: resto, ini: resto[0].i }); break; }
+              const idealCar = largo(resto) / piezas, idealPal = resto.length / piezas, idealDur = duracion / piezas;
               let corte = s + 1, coste = Infinity, voraz = s + 1;
               for (let e = s + 1; e < or.length; e++) {
-                const len = largo(or.slice(s, e));
-                if (len > max && e > s + 1) break;
+                const bloque = or.slice(s, e), len = largo(bloque), dur = bloque.at(-1).f - bloque[0].i;
+                if ((len > max || bloque.length > maxPal || dur > maxDur) && e > s + 1) break;
                 voraz = e;
-                if (largo(or.slice(e)) > (r - 1) * max + (r - 2)) continue; // lo que queda no cabría en los r-1 trozos restantes
-                const c = Math.abs(len - ideal) - (/[,;:]$/.test(or[e - 1].t) ? ideal * 0.25 : 0);
+                const queda = or.slice(e), huecos = piezas - 1;
+                if (largo(queda) > huecos * max + (huecos - 1) || queda.length > huecos * maxPal || queda.at(-1).f - queda[0].i > huecos * maxDur) continue;
+                const normalizar = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+                let c = Math.abs(len - idealCar) + Math.abs(bloque.length - idealPal) * Math.max(2, max / (Number.isFinite(maxPal) ? maxPal : 5))
+                  + Math.abs(dur - idealDur) * Math.max(2, max / 12);
+                if (bloque.length === 1 && bloque[0].t.length <= max && resto.length > 1) c += max * 2;
+                if (stop.has(normalizar(or[e - 1].t))) c += max * 0.8;
+                if (/[,;:]$/.test(or[e - 1].t)) c -= idealCar * 0.25;
                 if (c < coste) { coste = c; corte = e; }
               }
-              if (coste === Infinity) corte = voraz; // el empaquetado exacto no existe a nivel de palabra: el trozo más largo que cabe
+              if (coste === Infinity) corte = voraz; // si no cabe un empaquetado equilibrado, usa el mayor bloque admisible
               mine.push({ pal: or.slice(s, corte), ini: or[s].i });
               s = corte;
             }
-            mine.push({ pal: or.slice(s), ini: or[s].i });
           });
           mine.forEach((gp, k) => { gp.fin = k + 1 < mine.length ? mine[k + 1].ini : finL; F.push(gp); });
         });

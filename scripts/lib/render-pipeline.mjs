@@ -1,9 +1,12 @@
 import {
   closeSync,
+  existsSync,
   fstatSync,
   lstatSync,
   mkdirSync,
   openSync,
+  readdirSync,
+  readFileSync,
   realpathSync,
   unlinkSync,
 } from "node:fs";
@@ -42,8 +45,22 @@ function ensureRenderDirectory(projectDir) {
   return { projectRoot, renders: canonicalRenders };
 }
 
-function reserveVersion(renders, projectName) {
-  for (let number = 1; ; number += 1) {
+// Mayor número de versión ya usado: por los archivos de renders/ y por el registro VERSIONES.txt. El registro cuenta
+// aunque el mp4 se haya borrado (para ahorrar disco o limpiar): si no, el siguiente render reutilizaría un número
+// ya publicado o citado en notas (pasó en starship-captura-nave: tras borrar v01–v05, el nuevo render volvió a ser v01).
+export function highestVersion(renders) {
+  let highest = 0;
+  const take = (text, pattern) => {
+    for (const match of text.matchAll(pattern)) highest = Math.max(highest, Number(match[1]));
+  };
+  for (const name of readdirSync(renders)) take(name, /-v(\d{2,})(?:-redes)?\.mp4$/g);
+  const ledger = path.join(renders, "VERSIONES.txt");
+  if (existsSync(ledger)) take(readFileSync(ledger, "utf8"), /^v(\d{2,})\b/gm);
+  return highest;
+}
+
+export function reserveVersion(renders, projectName) {
+  for (let number = highestVersion(renders) + 1; ; number += 1) {
     const version = `v${String(number).padStart(2, "0")}`;
     const master = path.join(renders, `${projectName}-${version}.mp4`);
     const redes = path.join(renders, `${projectName}-${version}-redes.mp4`);

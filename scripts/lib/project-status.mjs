@@ -276,6 +276,21 @@ function reviewFiles(projectDir) {
   return found.sort((left, right) => fs.statSync(right).mtimeMs - fs.statSync(left).mtimeMs);
 }
 
+function reviewFindingCounts(text) {
+  const findings = { blockers: 0, warnings: 0, info: 0 };
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.startsWith("|")) continue;
+    const cells = line.split("|").slice(1, -1).map(cell => cell.replace(/[*`]/g, "").trim().toUpperCase());
+    const afterRepair = cells.at(-1)?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+    if (afterRepair === "RESOLVED") continue;
+    const severity = cells.slice(0, 2).find(cell => ["BLOCKER", "WARNING", "INFO"].includes(cell));
+    if (severity === "BLOCKER") findings.blockers++;
+    else if (severity === "WARNING") findings.warnings++;
+    else if (severity === "INFO") findings.info++;
+  }
+  return findings;
+}
+
 function latestReview(projectDir, renders) {
   const file = reviewFiles(projectDir)[0];
   if (!file) return { status: "unknown", decision: "unknown", stale: false, path: null, findings: null, renderVersion: null };
@@ -300,11 +315,7 @@ function latestReview(projectDir, renders) {
       stale = false;
     }
   }
-  const findings = {
-    blockers: [...text.matchAll(/^\|\s*\**BLOCKER\**\s*\|/gmi)].length,
-    warnings: [...text.matchAll(/^\|\s*\**WARNING\**\s*\|/gmi)].length,
-    info: [...text.matchAll(/^\|\s*\**INFO\**\s*\|/gmi)].length,
-  };
+  const findings = reviewFindingCounts(text);
   return {
     status: stale ? "stale" : decision,
     decision,
@@ -375,13 +386,15 @@ function nextAction(areas) {
   if (["unknown", "incomplete", "outline", "in_progress"].includes(areas.storyboard.status)) {
     return { id: "complete-storyboard", command: null, message: "Complete storyboard rows and their scene compositions." };
   }
+  if (!areas.review.stale && (areas.review.decision === "REVISE" || (areas.review.findings?.blockers ?? 0) > 0)) {
+    return { id: "revise", command: null, message: "Address the review findings and render a new version." };
+  }
   if (["failed", "stale", "unknown"].includes(areas.check.status)) {
     return { id: "run-check", command: `pnpm run check ${areas.projectName}`, message: "Run the HyperFrames check." };
   }
   if (areas.review.status === "stale" && areas.renders.count > 0) {
     return { id: "review", command: `pnpm run review ${areas.projectName}`, message: "Review the latest numbered render." };
   }
-  if (areas.review.decision === "REVISE") return { id: "revise", command: null, message: "Address the review findings and render a new version." };
   if (areas.renders.count === 0 && areas.renders.unversioned.length && areas.review.status === "unknown") {
     const renderPath = `renders/${areas.renders.unversioned.at(-1)}`;
     return { id: "review", command: `pnpm run review ${areas.projectName} --render ${renderPath}`, message: "Review the available unnumbered render." };
@@ -465,6 +478,13 @@ export function approveProject({ projectDir, studioRoot, target, version }) {
     const renderPath = path.join(projectDir, "renders", `${path.basename(projectDir)}-${normalizedVersion}.mp4`);
     if (!renders.versions.includes(normalizedVersion) || !fs.existsSync(renderPath)) {
       throw new Error(`Numbered render ${normalizedVersion} is not present in VERSIONES.txt and on disk.`);
+    }
+    const current = deriveProjectStatus(projectDir, studioRoot).areas;
+    if (current.check.status !== "passed") {
+      throw new Error("Render approval requires a current passing check.json; run pnpm run check and resolve its failures first.");
+    }
+    if (current.review.stale || !["PASS", "PASS WITH WARNINGS"].includes(current.review.decision) || (current.review.findings?.blockers ?? 0) > 0) {
+      throw new Error("Render approval requires a current creative review marked PASS or PASS WITH WARNINGS with no blockers; review the report and resolve relevant findings first.");
     }
     approvals.render = { version: normalizedVersion };
   } else {

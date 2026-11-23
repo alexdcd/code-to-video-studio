@@ -10,7 +10,7 @@ import {
   findMissingAssets,
   parseBriefAuthoring,
   parseBriefReference,
-  parseStoryboardSubtitles,
+  parseStoryboardSubtitles, parseStoryboardDensity, DENSITY_SECONDS,
   parseStoryboardTiming,
   sceneRows,
   transitionSampleOffsets,
@@ -19,11 +19,11 @@ import { resolveProjectFilePath, resolveProjectPath } from "./lib/project-paths.
 import { normalizeRound, storyboardRoundPaths, verifyRoundEvidence } from "./lib/pose-evidence.mjs";
 import { readSceneTimes } from "./lib/scene-times.mjs";
 
+const PYTHON = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EN_PROJECT = path.join(ROOT, "scripts", "in-project.mjs");
 const ANALYZE = path.join(ROOT, "scripts", "analyze.mjs");
 const QA_VIDEO = path.join(ROOT, "scripts", "lib", "qa-video.py");
-const PYTHON = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
 const REVIEW_FPS = 10;
 const MAX_TRANSITION_CUTS = 60;
 const TRANSITIONS_PER_PAGE = 8;
@@ -131,6 +131,7 @@ async function storyboardReview(projectDir, round = null) {
   const config = parseBriefReference(brief);
   const timing = parseStoryboardTiming(storyboard);
   const subtitles = parseStoryboardSubtitles(storyboard);
+  const thin = parseStoryboardDensity(storyboard);
   const style = /^style\s*:\s*(.+)$/mi.exec(brief.match(/^---\s*\n([\s\S]*?)\n---/m)?.[1] ?? "")?.[1]?.trim() ?? null;
   const referencePath = config.id ? path.join(ROOT, "referencias", config.id, "ANALYSIS.md") : null;
   const ingredients = referenceIngredients(readText(referencePath ?? ""));
@@ -171,6 +172,7 @@ This report is a review template. A successful capture does not mean the images 
 
 - Planned rhythm: ${timingSummary}
 - Subtitles: ${subtitles.status === "measured" ? `${subtitles.withSubtitles} rows with, ${subtitles.withoutSubtitles} without (hidden ranges: ${JSON.stringify(subtitles.hideRanges)})` : "no «Subtítulo» column"}${subtitles.warning ? ` — WARNING: ${subtitles.warning}` : ""}
+- Long scenes: ${thin.length ? `WARNING: ${thin.map(item => `${item.label || "row"} lasts ${item.seconds.toFixed(0)} s with ${item.moments} dated moment(s)`).join("; ")}. Write what changes on screen about every ${DENSITY_SECONDS} s (with its second) before animating, or the scene will sit still.` : "every scene over 10 s dates a change at least every 8 s or so."}
 - Style: ${style ? `\`${style}\`` : "unknown (no frontmatter field)"}
 - Reference:
 ${renderReferenceConfig(config, ingredients).split("\n").map(line => `  ${line}`).join("\n")}
@@ -368,7 +370,7 @@ async function validateStoryboard(projectDir, round) {
     console.error(`Cannot validate: unresolved findings remain (${open.map(item => item.id).join(", ")}).`);
     return 2;
   }
-  const blockers = findings.filter(item => item.severity === "BLOCKER");
+  const blockers = findings.filter(item => item.severity === "BLOCKER" && item.status !== "RESOLVED");
   if (blockers.length) {
     console.error(`Cannot validate: blocker findings remain (${blockers.map(item => item.id).join(", ")}).`);
     return 2;
@@ -618,8 +620,16 @@ function sideBySideSheet(reference, render, referenceDuration, renderDuration, o
 
 function qaSignals(report) {
   const signals = [];
-  for (const span of report?.image?.longFrozenSpans ?? []) signals.push(`Frozen span ${span.startSeconds}–${span.endSeconds} s.`);
-  for (const span of report?.image?.blackSpans ?? []) signals.push(`Black span ${span.startSeconds}–${span.endSeconds} s.`);
+  // Hasta 6 tramos se listan uno a uno; con más, un resumen con los más largos (40 líneas iguales no las lee nadie).
+  const group = (spans, label) => {
+    if (spans.length <= 6) return spans.map(span => `${label} span ${span.startSeconds}–${span.endSeconds} s.`);
+    const total = spans.reduce((sum, span) => sum + span.endSeconds - span.startSeconds, 0);
+    const longest = [...spans].sort((a, b) => (b.endSeconds - b.startSeconds) - (a.endSeconds - a.startSeconds)).slice(0, 6)
+      .sort((a, b) => a.startSeconds - b.startSeconds).map(span => `${span.startSeconds}–${span.endSeconds} s`);
+    return [`${label} spans: ${spans.length}, ${total.toFixed(1)} s in total; longest: ${longest.join(", ")}. Full list in qa.json.`];
+  };
+  signals.push(...group(report?.image?.longFrozenSpans ?? [], "Frozen"));
+  signals.push(...group(report?.image?.blackSpans ?? [], "Black"));
   if (report?.audio?.integratedLufs != null && report.audio.checks?.loudnessWithinTarget === false) {
     signals.push(`Integrated loudness ${report.audio.integratedLufs} LUFS is outside the QA target.`);
   }
@@ -742,6 +752,7 @@ ${sceneLines.length ? sceneLines.join("\n") : "| unknown | unknown | unknown | n
 ## Creative checks
 
 - [ ] Every scene's planned reading is visible in its frame; cite scene, second, and frame.
+- [ ] Occlusion: at every crossing (an orbit passing behind a body, particles behind a card or sphere, an object crossing in front of another) whatever is behind stays hidden; cite the crossing frames.
 - [ ] No two scenes rely on the same primary subject without a clear reason.
 - [ ] The signature device stays within its declared usage rule.
 - [ ] On-screen text does not repeat narration or captions without a reason.
