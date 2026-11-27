@@ -30,7 +30,7 @@ No lo uses como identidad de marca, para una crónica atmosférica, para un víd
 | Tarjetas y paneles | Úsalos solo para separar información relacionada. Prefiere la forma, la línea o el espacio vacío al mosaico de tarjetas. |
 | Movimiento | Entrada de 0.35–0.65 s, pausa legible de 0.35–0.6 s, overshoot menor de 4%. Sin rebote repetido. |
 | Profundidad | 3–4 capas; desplaza menos la capa lejana y más la cercana. Extiende las capas móviles fuera de pantalla. |
-| Subtítulos | Decide sí/no en STORYBOARD. Si los rótulos ya cuentan la misma idea que la voz, deja ese tramo sin subtítulo. |
+| Subtítulos | Activos en toda la narración salvo petición expresa o cuando la pantalla escribe palabras grandes sincronizadas con la voz (`ocultar`). Si hay recuadro/acento (`enfasis`), aplícalo a palabras clave de alto valor. |
 
 ## Reglas de dirección
 
@@ -202,7 +202,7 @@ La plantilla `editorial-motion-9x16` recompone la misma demo de 11,65 s para red
 - **Zona segura del texto esencial:** x 90–990, y 200–1440. Debajo van los subtítulos y la interfaz de la plataforma; las formas pueden desbordar.
 - **Apila lo que en 16:9 va en paralelo:** «antes» arriba y «después» abajo, pasos en columna, el dato con su aclaración al lado y la lista debajo. Titular de dos o tres líneas (unos 138 px).
 - **Zoom-through:** abre el círculo en el centro (540, 960) con radio ≥ 1200 para cubrir la diagonal.
-- **Subtítulos con voz:** `MAFIA.subs.montar(tl, "#subs", VOZ, { modo: "frase", ocultar })` en un contenedor con la clase `sub-zona` por encima de las escenas (ver `kit/lib/mafia.css`). El fondo alterna navy y crema; una caja navy se lee sobre ambos: `--sub-fondo: rgba(15,26,61,.92); --sub-relleno: .3em .65em; --sub-radio: .5em; --sub-tenue: rgba(255,241,214,.6); --sub-acento: #FFC83D`. Decide en el STORYBOARD dónde van (no duplican el rótulo).
+- **Subtítulos con voz:** `MAFIA.subs.montar(tl, "#subs", VOZ, { modo: "frase", enfasis, ocultar })` en un contenedor con la clase `sub-zona` por encima de las escenas (ver `kit/lib/mafia.css`). El fondo alterna navy y crema; una caja navy se lee sobre ambos: `--sub-fondo: rgba(15,26,61,.92); --sub-relleno: .3em .65em; --sub-radio: .5em; --sub-tenue: rgba(255,241,214,.6); --sub-acento: #FFC83D`. Mantén los subtítulos encendidos salvo palabras grandes sincronizadas con la voz o petición en contra, y usa `enfasis.recuadro` / `enfasis.acento` solo en palabras clave importantes del argumento.
 
 ## Trucos
 

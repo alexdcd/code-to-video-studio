@@ -139,9 +139,11 @@
     }    function aplicarCamara(ctx, c = {}) {
       ctx.translate(W / 2, H / 2); ctx.rotate(c.r || 0); ctx.scale(c.z || 1, c.z || 1); ctx.translate(-(c.x ?? W / 2), -(c.y ?? H / 2));
     }
-    function subtitulo(ctx, words, { y = 1630, size = 52, active = -1, hidden = false } = {}) {
+    function subtitulo(ctx, words, { y = 1630, size = 52, active = -1, hidden = false, enfasis = null } = {}) {
       if (hidden || !words?.length) return;
-      const phrase = words.map((item) => typeof item === "string" ? item : item.text).join(" ");
+      const estilos = Array.isArray(enfasis)
+        ? enfasis
+        : (enfasis && M.subs?.enfasis ? M.subs.enfasis(enfasis)(words) : []);
       ctx.save(); ctx.font = `700 ${size}px Inter, ui-sans-serif, sans-serif`;
       const widths = words.map((item) => ctx.measureText(typeof item === "string" ? item : item.text).width);
       const space = ctx.measureText(" ").width, total = widths.reduce((a, b) => a + b, 0) + space * (words.length - 1);
@@ -150,13 +152,21 @@
       let x = 540 - total / 2;
       words.forEach((item, i) => {
         const text = typeof item === "string" ? item : item.text;
-        ctx.fillStyle = i === active ? PALETA.coral : PALETA.papelClaro; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+        const est = (typeof item === "object" && item?.style) || estilos[i] || "";
+        if (est.includes("sel")) {
+          const pad = 10, rx = x - pad, ry = y - size * 0.9, rw = widths[i] + pad * 2, rh = size * 1.14;
+          poligono(ctx, [[rx, ry], [rx + rw, ry], [rx + rw, ry + rh], [rx, ry + rh]], { fill: "rgba(255, 200, 61, 0.24)", stroke: PALETA.amarillo, width: 3, amplitude: 1, seed: 500 + i, double: false });
+        }
+        ctx.fillStyle = i === active ? PALETA.coral : (est.includes("it") ? PALETA.amarillo : PALETA.papelClaro);
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
         ctx.fillText(text, x, y); x += widths[i] + space;
       });
       ctx.restore();
     }
-    function crearSubs(voz, { ocultar = [], y = 1630, size = 52 } = {}) {
+    function crearSubs(voz, { ocultar = [], enfasis = null, y = 1630, size = 52 } = {}) {
       const grupos = [];
+      const resolverEnfasis = enfasis && Object.keys(enfasis).length && M.subs?.enfasis ? M.subs.enfasis(enfasis) : null;
+      const oculto = M.subs?.oculto ? M.subs.oculto(ocultar) : (t) => ocultar.some(([a, b]) => t >= a && t < b);
       for (const line of voz?.lineas || []) {
         let group = null;
         for (const word of line.palabras || []) {
@@ -166,14 +176,17 @@
           group.palabras.push(word);
         }
       }
-      grupos.forEach((group, i) => { if (grupos[i + 1]) group.fin = grupos[i + 1].ini; });
+      grupos.forEach((group, i) => {
+        if (grupos[i + 1]) group.fin = grupos[i + 1].ini;
+        group.est = resolverEnfasis ? resolverEnfasis(group.palabras) : null;
+      });
       return {
         grupos,
         dibujar(t, ctx = initialCtx) {
-          if (!ctx || ocultar.some(([a, b]) => t >= a && t < b)) return;
+          if (!ctx || oculto(t)) return;
           const group = grupos.find((item) => t >= item.ini && t < item.fin); if (!group) return;
           const active = group.palabras.reduce((idx, item, i) => t >= item.i ? i : idx, 0);
-          subtitulo(ctx, group.palabras.map((item) => item.t), { y, size, active });
+          subtitulo(ctx, group.palabras.map((item) => item.t), { y, size, active, enfasis: group.est });
         },
       };
     }

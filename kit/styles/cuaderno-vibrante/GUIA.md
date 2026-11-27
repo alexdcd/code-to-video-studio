@@ -43,14 +43,14 @@ Primitivas de datos (todas aceptan `progress` 0–1 derivado de `t`, y `seed`):
 - `flecha(ctx, x1, y1, x2, y2, { color, progress })` traza la línea y abre la punta en el último tramo.
 - `camaraPlanos(t, [{ t, x, y, z }, ...], { sacudidas })` encadena planos con transición suave; sirve para hacer push sobre la barra ganadora o viajar entre dos datos.
 
-`crearSubs(voz, { ocultar })` acepta líneas con `inicio`, `fin` y palabras `{ t, i, f }`; `ocultar` es una lista de intervalos donde la imagen ya expresa el mismo contenido. El estilo no genera ni presupone voz. `sonido.mjs` genera una cama breve de notas y golpes de papel sin muestras externas; úsala o sustitúyela según el brief.
+`crearSubs(voz, { ocultar, enfasis })` acepta líneas con `inicio`, `fin` y palabras `{ t, i, f }`; los subtítulos van encendidos por defecto durante toda la narración, `ocultar` reserva los tramos donde el propio vídeo escribe letras grandes sincronizadas con la voz (o si el brief pide ocultarlos) y `enfasis` (`{ recuadro, acento }`) destaca solo palabras clave de alto valor. El estilo no genera ni presupone voz. `sonido.mjs` genera una cama breve de notas y golpes de papel sin muestras externas; úsala o sustitúyela según el brief.
 
 ## Dirección
 
 - Una lectura principal por escena; las marcas de lápiz sirven a la explicación.
 - Vibra el trazo, no el texto de lectura: conserva quietos los titulares y subtítulos.
 - Alterna crema, tinta y acentos coral, azul, amarillo o verde sin llenar cada plano.
-- Mantén los subtítulos dentro del 80 % central y separa la voz de los rótulos equivalentes.
+- Mantén los subtítulos dentro del 80 % central y usa `enfasis` (`recuadro` / `acento`) únicamente en las palabras clave más importantes de la frase o argumento.
 - Usa cortes, fundidos o barridos la mayoría de las veces. Reserva brocha, iris, estrella, teselas y persiana para cambios con significado.
 - Fija semillas y deriva cada movimiento del tiempo. No uses relojes de pared ni estados acumulados.
 - Si el vídeo tiene personaje, que sea **un protagonista con arco**: reacciona, cambia y acaba distinto. Otros personajes, como cameos de una o dos apariciones que reaccionan a un dato.

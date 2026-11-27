@@ -4,7 +4,9 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { parseStoryboardSubtitles } from "../lib/review-core.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
@@ -135,3 +137,22 @@ for (const format of ["16x9", "9x16"]) {
     }
   });
 }
+
+test("subtitles stay enabled across narrated storyboards by default and highlight key phrases", () => {
+  const tabla = (filas) => `| # | Archivo | Tiempo | Subtítulo |\n| - | - | - | - |\n${filas.join("\n")}`;
+  const allOn = parseStoryboardSubtitles(tabla(["| 01 | s01 | 0–2 | sí |", "| 02 | s02 | 2–4 | sí |", "| 03 | s03 | 4–6 | sí |"]));
+  assert.equal(allOn.warning, null);
+  assert.equal(allOn.withSubtitles, 3);
+  const partial = parseStoryboardSubtitles(tabla(["| 01 | s01 | 0–2 | no · palabras grandes sincronizadas con la voz |", "| 02 | s02 | 2–5 | sí |"]));
+  assert.deepEqual(partial.hideRanges, [[0, 2]]);
+
+  const context = vm.createContext({ window: {}, gsap: { registerPlugin() {} } });
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "kit/lib/mafia.js"), "utf8"), context);
+  const resolved = JSON.parse(JSON.stringify(
+    context.window.MAFIA.subs.enfasis(["Usa", "código", "real,", "---", "determinista."], {
+      recuadro: ["código real", "---"],
+      acento: ["determinista"],
+    }),
+  ));
+  assert.deepEqual(resolved, ["", "sel", "sel", "", "it"]);
+});

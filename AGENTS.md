@@ -61,6 +61,11 @@ Rendered video must be deterministic and seek-safe.
 - Text should explain only what the image cannot communicate efficiently.
 - Keep the number of simultaneous moving elements purposeful.
 
+## Subtitles
+
+- **Subtitles stay on across narrated videos by default.** Hide sections (`ocultar` in `MAFIA.subs.montar` / `cuaderno-vibrante`, `Subtitle: no` in `STORYBOARD.md`) only when the video writes large on-screen words or kinetic text synced directly with the voice, or when the brief explicitly requests it — never just because visuals, charts, cards, or titles summarize the topic. Omit subtitles when there is no narration.
+- **Box and accent (`enfasis`) only on key high-value words.** Whenever a highlight box (`recuadro` / `sel` → `.sub-sel`) or accent (`acento` / `it` → `.sub-it`) is used, place it strictly on the most important words in the sentence or argument — the core terms carrying the highest meaning and value — never on filler words.
+
 ## Ambition rules
 
 Restraint is about the number of readings, not about the energy of the image. The default output must look like motion design, not like slides. Unless the brief asks for a quiet piece:

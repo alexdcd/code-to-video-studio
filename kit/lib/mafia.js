@@ -412,22 +412,75 @@
       };
     },
 
-    /* Subtítulos por tramos (norma de TODOS los vídeos: nunca encendidos todo el rato).
+    /* Subtítulos de la narración (en vídeos narrados van encendidos por defecto; solo se ocultan
+       cuando la pantalla escribe palabras o frases grandes sincronizadas con la voz, o por petición expresa).
        voz: { lineas: [{ inicio, fin, palabras: [{ t, i, f }] }] }
-       ocultar: [[t0, t1], …] tramos en los que la pantalla ya dice lo mismo que la voz (en segundos del vídeo).
+       ocultar: [[t0, t1], …] tramos puntuales sin subtítulo (p. ej. tipografía cinética grande sincronizada con la voz).
        subs.tramos(ocultar)      → tramos ordenados y fusionados (lanza error si alguno es inválido)
        subs.oculto(ocultar)      → función t → true si en t el subtítulo debe estar apagado
        subs.grupos(voz)          → grupos de ≤3 palabras con { pal, ini, fin }
        subs.frases(voz, {max})   → frases completas de ≤ max caracteres (48 por defecto: una o dos líneas), con { pal, ini, fin }.
                                    Conserva su segmentación histórica; con maxPal/pausa/maxDur/idioma delega en segmentar para captions.
        subs.segmentar(voz, {max, maxPal, pausa, maxDur, idioma}) → grupos equilibrados que comparten las reglas de captions.
-       subs.montar(tl, cont, voz, {ocultar, clase, modo, max}) → subtítulos DOM encendidos/apagados con tl.set
+       subs.enfasis(spec)        → compilador de énfasis por palabra/frase clave ({ sel/recuadro, it/acento, selit/ambos }).
+                                   El recuadro y el acento deben aplicarse solo a palabras clave de alto valor argumental.
+       subs.montar(tl, cont, voz, {ocultar, clase, modo, max, enfasis}) → subtítulos DOM encendidos/apagados con tl.set
          modo "grupos" (por defecto): grupos de ≤3 palabras, clase «sub-grupo».
          modo "frase": la frase completa a la vez, clase «sub-frase»; todas las palabras atenuadas y solo la hablada en
            negrita y con el acento (data-activa="1"; sin escalado ni parpadeo). Estilo en mafia.css (variables --sub-*).
        El contenedor debe tener id de escena; id permite un prefijo explícito para varias pistas.
        (determinista: sin estado entre fotogramas). Un grupo que cae dentro de un tramo oculto no se muestra. */
     subs: {
+      enfasis(spec, prefijo = "subs") {
+        const normWord = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+        const alias = { recuadro: "sel", box: "sel", sel: "sel", acento: "it", accent: "it", it: "it", ambos: "selit", both: "selit", recuadroacento: "selit", selit: "selit" };
+        const resolverEstilo = (clave) => {
+          const k = normWord(clave);
+          if (alias[k]) return alias[k];
+          if (clave.includes("sel") || clave.includes("it")) return clave;
+          return "";
+        };
+        const compilador = (obj) => {
+          const unicas = new Map(), frasesClave = [];
+          for (const [clave, lista] of Object.entries(obj || {})) {
+            if (!Array.isArray(lista)) throw new Error(`${prefijo}: enfasis.${clave} debe ser una lista de palabras`);
+            const estilo = resolverEstilo(clave);
+            if (!estilo) continue;
+            for (const item of lista) {
+              if (typeof item !== "string") continue;
+              const tokens = item.trim().split(/\s+/).map(normWord).filter(Boolean);
+              if (!tokens.length) continue;
+              if (tokens.length === 1) unicas.set(tokens[0], estilo);
+              else frasesClave.push({ tokens, estilo });
+            }
+          }
+          frasesClave.sort((a, b) => b.tokens.length - a.tokens.length);
+          return (palabras) => {
+            const toks = (palabras || []).map((w) => normWord(typeof w === "string" ? w : w?.t));
+            const out = new Array(toks.length).fill("");
+            for (let i = 0; i < toks.length; i++) {
+              if (out[i] || !toks[i]) continue;
+              for (const fc of frasesClave) {
+                if (i + fc.tokens.length > toks.length) continue;
+                let ok = true;
+                for (let j = 0; j < fc.tokens.length; j++) {
+                  if (out[i + j] || toks[i + j] !== fc.tokens[j]) { ok = false; break; }
+                }
+                if (ok) {
+                  for (let j = 0; j < fc.tokens.length; j++) out[i + j] = fc.estilo;
+                  break;
+                }
+              }
+            }
+            for (let i = 0; i < toks.length; i++) {
+              if (!out[i] && toks[i] && unicas.has(toks[i])) out[i] = unicas.get(toks[i]);
+            }
+            return out;
+          };
+        };
+        if (Array.isArray(spec)) return compilador(prefijo && typeof prefijo === "object" ? prefijo : {})(spec);
+        return compilador(spec);
+      },
       tramos(ocultar = []) {
         if (!Array.isArray(ocultar)) throw new Error("subs: ocultar debe ser una lista de tramos");
         const r = ocultar.map((x) => {
@@ -546,15 +599,39 @@
         if (modo !== "grupos" && modo !== "frase") throw new Error('subs: modo debe ser "grupos" o "frase"');
         const frase = modo === "frase";
         const clase = opts.clase || (frase ? "sub-frase" : "sub-grupo");
+        const resolverEnfasis = opts.enfasis && Object.keys(opts.enfasis).length ? M.subs.enfasis(opts.enfasis) : null;
         const nodos = (frase ? M.subs.frases(voz, opts) : M.subs.grupos(voz)).map((gp, k) => {
           const d = M.html("div", { class: clase, id: prefijo + "-" + k }, cont);
-          if (frase) {
-            // Una palabra activa a la vez: pasa a la siguiente sin hueco y la última aguanta hasta el final de la frase.
+          const estilos = resolverEnfasis ? resolverEnfasis(gp.pal) : null;
+          const conEnfasis = Boolean(estilos && estilos.some(Boolean));
+          if (frase || conEnfasis) {
+            // Una palabra activa a la vez en modo frase; si hay énfasis, las palabras clave con recuadro contiguo se agrupan en .sub-sel.
+            let selWrap = null, estiloAnt = "";
             gp.pal.forEach((w, j) => {
-              if (j) d.appendChild(document.createTextNode(" "));
-              const s = M.html("span", { class: "sub-pal", "data-t": w.t, "data-activa": "0", text: w.t }, d);
-              const fin = j + 1 < gp.pal.length ? gp.pal[j + 1].i : gp.fin;
-              if (fin - w.i > 1e-3) { tl.set(s, { attr: { "data-activa": 1 } }, w.i); tl.set(s, { attr: { "data-activa": 0 } }, fin); }
+              const est = estilos ? estilos[j] : "";
+              const enCaja = est.includes("sel");
+              const cls = (frase ? "sub-pal" : "sub-w") + (est.includes("it") ? " sub-it" : "");
+              const attrs = frase ? { class: cls, "data-t": w.t, "data-activa": "0", text: w.t } : { class: cls, text: w.t };
+              let destino = d;
+              if (enCaja) {
+                if (!selWrap || estiloAnt !== est) {
+                  if (j) d.appendChild(document.createTextNode(" "));
+                  selWrap = M.html("span", { class: "sub-sel" }, d);
+                  estiloAnt = est;
+                } else if (selWrap.childNodes.length) {
+                  selWrap.appendChild(document.createTextNode(" "));
+                }
+                destino = selWrap;
+              } else {
+                selWrap = null;
+                estiloAnt = "";
+                if (j) d.appendChild(document.createTextNode(" "));
+              }
+              const s = M.html("span", attrs, destino);
+              if (frase) {
+                const fin = j + 1 < gp.pal.length ? gp.pal[j + 1].i : gp.fin;
+                if (fin - w.i > 1e-3) { tl.set(s, { attr: { "data-activa": 1 } }, w.i); tl.set(s, { attr: { "data-activa": 0 } }, fin); }
+              }
             });
           } else d.textContent = gp.pal.map((w) => w.t).join(" ");
           d.style.opacity = "0";

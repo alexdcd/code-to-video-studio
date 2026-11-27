@@ -200,7 +200,7 @@ ${rowLines.length ? rowLines.join("\n") : "| unknown | unknown | unknown |"}
 - [ ] Follow the selected style's GUIA.md and FRAME.md when present. Do not impose a different style, character requirement, cut rate, or density.
 - [ ] Each kept ingredient has a concrete layout, timing, sound, or motion decision in the storyboard.
 - [ ] Each transform rule is visible in a planned decision and does not contradict the reference choice.
-- [ ] Subtitles are off wherever on-screen text or imagery already says what the voice says (see Subtitles above).
+- [ ] Subtitles remain enabled across all narrated scenes unless the brief overrides them or large on-screen text is synced with the voice; highlight boxes/accents target key high-value words (see Subtitles above).
 - [ ] Repeated subjects and signature devices have explicit usage limits.
 - [ ] The intended reading order and every major scene change are clear.
 - [ ] The storyboard has original content and does not reproduce reference-specific text, drawings, identity, or marks.
@@ -755,7 +755,7 @@ ${sceneLines.length ? sceneLines.join("\n") : "| unknown | unknown | unknown | n
 - [ ] Occlusion: at every crossing (an orbit passing behind a body, particles behind a card or sphere, an object crossing in front of another) whatever is behind stays hidden; cite the crossing frames.
 - [ ] No two scenes rely on the same primary subject without a clear reason.
 - [ ] The signature device stays within its declared usage rule.
-- [ ] On-screen text does not repeat narration or captions without a reason.
+- [ ] Subtitles stay visible throughout narration (hidden only for large voice-synced on-screen words or explicit request), and any emphasis box/accent highlights key high-value words.
 - [ ] The piece has an identity of its own and does not read as somebody else's video.
 - [ ] It does not repeat the look of a previous Studio video without the brief naming that style.
 ${authoringReview}

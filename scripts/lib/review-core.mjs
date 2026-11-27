@@ -243,7 +243,8 @@ export function declaredAudioFromBrief(brief) {
 }
 
 // Lee la columna «Subtítulo»/«Subtitle» del STORYBOARD (sí/no · motivo) y devuelve los tramos sin subtítulo
-// (para `ocultar` en MAFIA.subs) y el aviso que corresponda a la norma «subtítulos solo cuando aportan».
+// (para `ocultar` en MAFIA.subs / MAFIA.captions). Por defecto van activos en toda la narración; solo se omiten
+// cuando la pantalla muestra texto grande sincronizado con la voz o el brief indica lo contrario.
 export const DENSITY_SECONDS = 8;
 
 // Escenas de más de 10 s cuyo «Evento / cambio» no fecha suficientes momentos: son las que luego se quedan quietas.
@@ -281,7 +282,7 @@ export function parseStoryboardSubtitles(markdown) {
   const timeIndex = headers.findIndex(cell => /^(tiempo|time)$/.test(cell));
   const subIndex = headers.findIndex(cell => /^(subt[ií]tulos?|subtitles?|captions?)\b/.test(cell));
   if (subIndex < 0) {
-    return { ...empty, warning: "El STORYBOARD no tiene columna «Subtítulo» (sí/no · motivo): decide dónde se omiten los subtítulos." };
+    return { ...empty, warning: "El STORYBOARD no tiene columna «Subtítulo» (sí/no · motivo): por defecto van en todo el vídeo salvo palabras grandes sincronizadas con la voz." };
   }
   const hideRanges = [];
   let withSubtitles = 0;
@@ -300,9 +301,5 @@ export function parseStoryboardSubtitles(markdown) {
     }
   }
   const rows = withSubtitles + withoutSubtitles;
-  let warning = null;
-  if (rows > 2 && withoutSubtitles === 0) {
-    warning = "Todas las escenas llevan subtítulo. Revisa dónde un texto o imagen ya dice lo mismo que la voz y apágalos ahí.";
-  }
-  return { status: "measured", rows, withSubtitles, withoutSubtitles, hideRanges, warning };
+  return { status: "measured", rows, withSubtitles, withoutSubtitles, hideRanges, warning: null };
 }

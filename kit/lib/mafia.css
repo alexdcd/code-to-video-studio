@@ -45,3 +45,15 @@
 .sub-frase .sub-pal { display: inline-block; white-space: nowrap; text-align: center; }
 .sub-frase .sub-pal::before { content: attr(data-t); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .sub-frase .sub-pal[data-activa="1"] { font-weight: 700; color: var(--sub-acento, #FFC83D); }
+/* Énfasis en palabras clave de alto valor argumental: recuadro (.sub-sel) y acento (.sub-it). */
+.sub-frase .sub-sel, .sub-grupo .sub-sel {
+  display: inline-block; padding: 0.02em 0.22em 0.06em; margin: 0 0.04em;
+  border: 2px solid var(--sub-recuadro-borde, var(--sub-acento, #FFC83D));
+  border-radius: var(--sub-recuadro-radio, 0.18em);
+  background: var(--sub-recuadro-fondo, color-mix(in srgb, var(--sub-acento, #FFC83D) 22%, rgba(10, 12, 18, 0.78)));
+  color: var(--sub-recuadro-texto, inherit); font-weight: 700;
+}
+.sub-frase .sub-it, .sub-grupo .sub-it { color: var(--sub-acento, #FFC83D); font-weight: 700; }
+.sub-frase .sub-sel .sub-pal[data-activa="0"] { color: var(--sub-recuadro-texto, rgba(255, 255, 255, 0.92)); }
+.sub-frase .sub-sel .sub-pal[data-activa="1"] { color: var(--sub-recuadro-activo, var(--sub-acento, #FFC83D)); }
+.sub-frase .sub-sel .sub-it, .sub-grupo .sub-sel .sub-it { font-style: italic; }

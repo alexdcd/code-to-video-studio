@@ -12,3 +12,7 @@ The public registry intentionally lists exactly two creative styles:
 Pick by job: **Cuaderno Vibrante** for data, statistics and presentations (hand-drawn bars, counters, highlights and a camera that never stops); **Editorial Motion** for explainers built from flat-vector objects and mini-worlds (laptop, city, rocket, chart) that assemble on screen. Both guides end with an «Ambición por defecto» section: live camera, scale contrast, depth and physical entrances are the baseline, not extras. `starter` follows the same rules in `starter/GUIDE.md`.
 
 Both styles are local, deterministic and use the files bundled in the Studio. Review `resource.json` and each `NOTICE.md` before redistributing a modified style.
+
+## Subtitles (all styles)
+
+Narrated videos keep subtitles enabled throughout by default (`MAFIA.subs.montar(tl, "#subs", VOZ, { modo: "frase", enfasis, ocultar })` or `crearSubs` in `cuaderno-vibrante`). Omit via `ocultar` only when large on-screen text is synced with the voice or the brief says otherwise, and place highlight boxes (`recuadro`) and accents (`acento`) exclusively on the key words carrying the most value in the argument (`AGENTS.md` → «Subtitles»).

@@ -61,7 +61,7 @@ For every scene in scope, check:
 - Does the image show the storyboard's event and communicate its ordered readings?
 - Does it contradict a fact, relationship, or scale in the brief or script?
 - Does it reveal a conclusion before the intended moment, or omit a visual needed to understand the explanation?
-- Do captions duplicate the meaning already communicated by the image or on-screen text?
+- Do subtitles stay enabled throughout all narrated scenes (hidden only when large on-screen text is synced with the voice or when explicitly requested), and do any highlight boxes or accents land strictly on key high-value words in the phrase/argument?
 
 ### Continuity and acting
 
