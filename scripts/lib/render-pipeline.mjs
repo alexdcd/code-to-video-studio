@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   closeSync,
   existsSync,
@@ -122,6 +123,87 @@ function normalizedNote(note) {
   return String(note || "(sin nota)").replace(/[\r\n]+/g, " ").trim() || "(sin nota)";
 }
 
+function collectProjectHtmlFiles(projectRoot) {
+  const files = [];
+  const indexStat = statIfPresent(path.join(projectRoot, "index.html"));
+  if (indexStat && !indexStat.isSymbolicLink() && indexStat.isFile()) {
+    files.push(path.join(projectRoot, "index.html"));
+  }
+  const compDir = path.join(projectRoot, "compositions");
+  const compStat = statIfPresent(compDir);
+  if (!compStat || compStat.isSymbolicLink() || !compStat.isDirectory()) return files;
+  const visit = (dir) => {
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      const st = statIfPresent(full);
+      if (!st || st.isSymbolicLink()) continue;
+      if (st.isDirectory()) visit(full);
+      else if (st.isFile() && /\.html?$/i.test(entry.name)) files.push(full);
+    }
+  };
+  visit(compDir);
+  return files;
+}
+
+/**
+ * Summarize local `<audio src="...">` tracks referenced by a project's HTML files
+ * with short SHA-256 fingerprints so `VERSIONES.txt` records which take produced each `vNN`.
+ */
+export function summarizeAudioTracks(projectDir) {
+  let canonicalRoot;
+  try {
+    canonicalRoot = realpathSync(projectDir);
+  } catch {
+    return "";
+  }
+  const seen = new Map();
+  const rootPrefix = `${canonicalRoot}${path.sep}`;
+  for (const htmlPath of collectProjectHtmlFiles(canonicalRoot)) {
+    let html;
+    try {
+      html = readFileSync(htmlPath, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    } catch {
+      continue;
+    }
+    for (const [, tagAttrs] of html.matchAll(/<audio\b([^>]*)>/gi)) {
+      const srcMatch = tagAttrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i);
+      const rawSrc = (srcMatch?.[1] ?? srcMatch?.[2] ?? srcMatch?.[3] ?? "").trim();
+      if (!rawSrc || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawSrc)) continue;
+      const cleanSrc = rawSrc.replace(/[?#].*$/, "");
+      if (!cleanSrc) continue;
+      const candidate = path.resolve(canonicalRoot, cleanSrc);
+      if (!candidate.startsWith(rootPrefix)) continue;
+      try {
+        const stat = lstatSync(candidate);
+        if (stat.isSymbolicLink() || !stat.isFile()) continue;
+        const real = realpathSync(candidate);
+        if (!real.startsWith(rootPrefix)) continue;
+        const rel = path.relative(canonicalRoot, real).split(path.sep).join("/");
+        if (seen.has(rel)) continue;
+        const hash = createHash("sha256").update(readFileSync(real)).digest("hex").slice(0, 7);
+        seen.set(rel, { rel, base: path.basename(rel), hash });
+      } catch {
+        // Unreadable or missing audio files should never block a render or ledger write.
+      }
+    }
+  }
+  if (!seen.size) return "";
+  const baseCounts = new Map();
+  for (const item of seen.values()) baseCounts.set(item.base, (baseCounts.get(item.base) ?? 0) + 1);
+  return [...seen.values()]
+    .map((item) => {
+      const label = (baseCounts.get(item.base) ?? 0) > 1 ? item.rel : item.base;
+      return `${label.replace(/[\r\n\t]+/g, " ")}@${item.hash}`;
+    })
+    .join(", ");
+}
+
 export function renderProject({ projectDir, hyperframesBin, hyperframesArgs = [], note = "", redesCrf = process.env.REDES_CRF || "22" }) {
   if (!/^(?:18|19|20|21|22|23|24)$/.test(String(redesCrf))) {
     throw new Error("REDES_CRF debe ser un entero entre 18 y 24.");
@@ -162,7 +244,9 @@ export function renderProject({ projectDir, hyperframesBin, hyperframesArgs = []
     ], projectRoot);
     if (redesStatus !== 0) return { status: redesStatus, ...reservation };
 
-    appendLedger(ledger, projectRoot, `${reservation.version} · ${localDate()} · ${normalizedNote(note)} · redes CRF ${redesCrf}`);
+    const audioSummary = summarizeAudioTracks(projectRoot);
+    const audioPart = audioSummary ? ` · audio: ${audioSummary}` : "";
+    appendLedger(ledger, projectRoot, `${reservation.version} · ${localDate()} · ${normalizedNote(note)} · redes CRF ${redesCrf}${audioPart}`);
     console.log(`→ ${path.relative(projectRoot, reservation.master)}`);
     console.log(`→ ${path.relative(projectRoot, reservation.redes)}`);
     return { status: 0, ...reservation };
