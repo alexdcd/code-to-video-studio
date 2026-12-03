@@ -26,6 +26,7 @@ Turn a brief into a clear, visually reviewed video. Make production controllable
 - `proyectos/<name>/assets/kit/` is generated. Do not edit it.
 - Project-specific art/code belongs in the project outside `assets/kit/`.
 - A style, character or scene belongs in the kit only when it is reusable across different videos.
+- Keep same-video iterations (voice swaps, voice processing, script, music, or scene fixes in the same language and aspect ratio) inside the same project as the next numbered render (`vNN`, logged in `renders/VERSIONES.txt` with active audio fingerprints); do not duplicate the project folder unless two editions must remain independently editable.
 
 ## Studio skills
 
