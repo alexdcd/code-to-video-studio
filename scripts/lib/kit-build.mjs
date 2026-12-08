@@ -26,6 +26,7 @@ export function buildKit() {
     path.join(KIT,"lib/boceto.js"),
     path.join(KIT,"lib/fisica.js"),
     path.join(KIT,"lib/fx.js"),
+    path.join(KIT,"lib/evidencia.js"),
     ...list("styles",/\.js$/),
     ...list("characters",/\.js$/)
   ];

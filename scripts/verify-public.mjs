@@ -9,7 +9,7 @@ const SELF=path.resolve(fileURLToPath(import.meta.url));
 const required=[
   "README.md","AGENTS.md","LICENSE","THIRD_PARTY_NOTICES.md",
   "skills/README.md","skills/registry.json","skills/mafia-ai-character-creator/SKILL.md","skills/mafia-ai-character-creator/DISTRIBUTION-MANIFEST.json","scripts/skills.mjs","scripts/package_skill.py",
-  "kit/VERSION","kit/lib/mafia.js","kit/lib/cartoon-motion.js","kit/lib/three-desenfoque.js","kit/lib/three-anotaciones.js","kit/lib/boceto.js","kit/lib/fisica.js","kit/lib/fx.js",
+  "kit/VERSION","kit/lib/mafia.js","kit/lib/cartoon-motion.js","kit/lib/three-desenfoque.js","kit/lib/three-anotaciones.js","kit/lib/boceto.js","kit/lib/fisica.js","kit/lib/fx.js","kit/lib/evidencia.js","kit/lib/evidencia.css",
   "kit/styles/starter/starter.css","kit/styles/registry.json",
   "kit/styles/cuaderno-vibrante/cuaderno-vibrante.js","kit/styles/cuaderno-vibrante/GUIA.md",
   "kit/styles/editorial-motion/editorial-motion.js","kit/styles/editorial-motion/GUIA.md",

@@ -258,6 +258,10 @@ The public core includes deterministic Three.js motion helpers, motion blur and 
 
 The studio includes optional helpers for finding SFX candidates and cleaning audio assets before they enter a project.
 
+### Editorial evidence
+
+`MAFIA.evidencia` ([kit/lib/evidencia.js](kit/lib/evidencia.js) + [kit/lib/evidencia.css](kit/lib/evidencia.css), guide in [docs/evidencia-editorial.md](docs/evidencia-editorial.md)) provides deterministic, seek-safe editorial primitives for clean reconstructed tweets, threads, tweet stacks, keyword zoom quotes, Ken Burns documents with animated highlights/stamps, and rapid press bursts.
+
 ### Your visual identity stays separate
 
 The starter is intentionally neutral. Your own characters, typography, visual language, recurring scenes and brand assets can live on top of the reusable core without being coupled to it.
