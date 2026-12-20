@@ -6,6 +6,8 @@ import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 
+import sound_direction as direction
+
 try:
     import numpy as np
 except ModuleNotFoundError as exc:
@@ -85,7 +87,15 @@ def levels(x, rate=SR):
     return 10*np.log10(1e-12 + np.add.reduceat(power, starts)/np.minimum(block, len(x)-starts))
 
 
-def analyze(voice, music, target=12, voice_rate=SR):
+def analyze(voice, music, target=12, voice_rate=SR, cues=()):
+    # Exclude only protected samples from both sides of the comparison. A loud
+    # hit must not trigger the release envelope on the following syllable.
+    heroes = [c for c in cues if c["role"] == "hero"]
+    if heroes:
+        voice, music = voice.copy(), music.copy()
+        for cue in heroes:
+            for x, rate in ((voice, voice_rate), (music, SR)):
+                x[round(cue["start"]*rate):round(cue["end"]*rate)] = 0
     v, m = levels(voice, voice_rate), levels(music)
     n = min(len(v), len(m))
     # Relative speech gate keeps quiet narrators eligible. Ignore room tone.
@@ -93,11 +103,15 @@ def analyze(voice, music, target=12, voice_rate=SR):
     active = (v[:n] > gate) & (m[:n] > -60)
     margin = v[:n] - m[:n]
     cuts = np.zeros(len(m))
-    cuts[:n] = np.where(active, np.clip(target-margin, 0, 12), 0)
+    targets = np.full(n, float(target))
+    # Extra margin for ambience only when no other marked action shares the block.
+    for cue in sorted(cues, key=lambda c: c["role"] != "ambient"):
+        targets[int(cue["start"]*2):math.ceil(cue["end"]*2)] = target + (3 if cue["role"] == "ambient" else 0)
+    cuts[:n] = np.where(active, np.clip(targets-margin, 0, 12), 0)
     # Hold through short gaps, then recover by at most 4 dB per half second.
     for i in range(1, len(cuts)):
         cuts[i] = max(cuts[i], cuts[i-1]-4)
-    bad = np.flatnonzero(active & (margin < target-3))
+    bad = np.flatnonzero(active & (margin < targets-3))
     regions = []
     for group in np.split(bad, np.where(np.diff(bad)>1)[0]+1):
         if group.size:
@@ -108,7 +122,7 @@ def analyze(voice, music, target=12, voice_rate=SR):
     return stats, cuts
 
 
-def duck(music, cuts):
+def duck(music, cuts, cues=()):
     out = music.copy()
     # Linear dB ramps end at louder entries and begin after speech subsides.
     for i, cut in enumerate(cuts):
@@ -121,6 +135,16 @@ def duck(music, cuts):
             n = int(.10*SR)
             gain[-n:] = np.linspace(cut, cuts[i+1], n)
         chunk *= (10**(-gain/20))[:,None]
+    # Foreground transients and tails keep the exact original samples, even
+    # where a background cut overlaps. Blend at the edges to avoid clicks.
+    for cue in cues:
+        if cue["role"] != "hero":
+            continue
+        a, b = round(cue["start"]*SR), round(cue["end"]*SR)
+        fade = round(.04*SR)
+        i, j = max(0, a-fade), min(len(out), b+fade)
+        mix = np.interp(np.arange(i,j), [a-fade,a,b,b+fade], [0,1,1,0])[:,None]
+        out[i:j] = out[i:j]*(1-mix) + music[i:j]*mix
     return out
 
 
@@ -137,27 +161,39 @@ def main():
     parser.add_argument("--bus", choices=["music", "effects"], default="music")
     parser.add_argument("--target", type=float)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--plan", type=Path, help="Override the project's music plan")
+    parser.add_argument("--breaks", action="store_true", help="Apply music_breaks to an undirected music track")
     args = parser.parse_args()
     if args.target is None:
         args.target = 12 if args.bus == "music" else 9
     if not 6 <= args.target <= 24:
         parser.error("--target must be between 6 and 24 dB")
     voice, music = project(args.project, args.bus)
-    stats, cuts = analyze(voice, music, args.target)
+    if args.breaks and args.bus != "music":
+        parser.error("--breaks applies only to music")
+    plan = direction.load_plan(args.project, args.plan)
+    cues = direction.cues(plan, args.project) if args.bus == "effects" else []
+    spans = direction.breaks(plan, args.project, len(music)/SR) if args.breaks else []
+    stats, cuts = analyze(voice, music, args.target, cues=cues)
+    if cues:
+        stats["cues"] = direction.describe(args.project, cues)
+    if spans:
+        stats["music_breaks"] = spans
     stats["bus"] = args.bus
     if args.out:
         if args.out.suffix.lower() != ".wav":
             parser.error("--out requires a new WAV path")
-        if not stats["windows"]:
+        if not stats["windows"] and not cues and not spans:
             parser.error("No active voice/music overlap")
-        output = duck(music, cuts)
+        output = direction.apply_breaks(duck(music, cuts, cues), SR, spans)
         peak = float(np.max(np.abs(output)))
         if peak > .98:
+            stats["safety_gain"] = .98/peak
             output *= .98/peak
         subprocess.run(["ffmpeg","-v","error","-nostdin","-n","-f","f32le","-ar",str(SR),
                         "-ac","2","-i","-","-c:a","pcm_s24le",str(args.out.resolve())],
                        input=output.astype("<f4", copy=False).tobytes(),check=True)
-        stats["after"] = analyze(voice, output, args.target)[0]
+        stats["after"] = analyze(voice, output, args.target, cues=cues)[0]
     print(json.dumps(stats, indent=2))
 
 

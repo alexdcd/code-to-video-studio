@@ -80,6 +80,38 @@ class Catalogo(unittest.TestCase):
         self.assertEqual(plan.read_text(encoding="utf-8"), '{"layers":{"events":[]}}')
         self.assertEqual(catalogo.digest(project / "assets/sfx/clic-suave.wav"), catalogo.digest(self.src))
 
+    def test_assign_alinea_elige_por_gesto_y_conserva_creditos(self):
+        with wave.open(str(self.src), "wb") as w:
+            w.setparams((1, 2, 48000, 0, "NONE", ""))
+            w.writeframes(b"\x00\x00" * 2400 + b"\x00\x20" * 480 + b"\x00\x00" * 1920)
+        self.assertEqual(self.add(license="cc-by", credit="Artist"), 0)
+        project = self.root / "project"
+        project.mkdir()
+        actions = project / "actions.json"
+        actions.write_text(json.dumps({"duration": 3, "style": "editorial-motion", "actions": [
+            {"id": "a", "group": "boton", "gesture": "Pulsar botón", "align": "peak", "time": 1, "role": "hero"},
+            {"id": "b", "group": "boton", "gesture": "pulsar-boton", "time": 1.03, "role": "ambient"},
+            {"id": "c", "gesture": "pasar-pagina", "time": 2},
+        ]}))
+        def run(*extra):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(catalogo.main(["assign", str(actions), *extra]), 0)
+            return json.loads(buf.getvalue())
+        draft = run()
+        self.assertFalse((project / "assets").exists())
+        data = run("--project", str(project))
+        self.assertEqual(data["unmatched"][0]["id"], "c")
+        self.assertEqual(data["nearby_peaks"], [["a", "b"]])
+        first, second = data["layers"]["events"]
+        self.assertEqual(first["time"], .945)
+        self.assertEqual(first["peak_time"], 1.)
+        self.assertEqual(first["sound"], second["sound"])
+        self.assertTrue(second["softened"])
+        self.assertEqual(draft["layers"], data["layers"])
+        self.assertIn("Artist", (project / "assets/sfx/CREDITS.md").read_text())
+        self.assertTrue((project / first["path"]).is_file())
+
     def test_no_se_sobrescribe_archivo_del_proyecto(self):
         self.add()
         project = self.root / "proyecto"

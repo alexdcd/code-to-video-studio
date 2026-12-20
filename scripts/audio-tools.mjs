@@ -6,7 +6,7 @@ const [command, ...args] = process.argv.slice(2);
 const script = command === 'balance' ? 'voice_balance' : command === 'bed' ? 'documentary_beds' : null;
 if (!script) throw new Error('Expected balance or bed');
 const win = process.platform === 'win32';
-const local = ['.venv', 'herramientas/.venv']
+const local = ['.venv', 'herramientas/.venv', '.venv-sfx']
   .map(dir => fileURLToPath(new URL('../' + dir + (win ? '/Scripts/python.exe' : '/bin/python'), import.meta.url)))
   .find(existsSync);
 const python = process.env.STUDIO_AUDIO_PYTHON || local || (win ? 'python' : 'python3');

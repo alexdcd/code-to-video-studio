@@ -3,6 +3,8 @@ import argparse
 import wave
 from pathlib import Path
 
+import sound_direction as direction
+
 try:
     import numpy as np
 except ModuleNotFoundError as exc:
@@ -20,8 +22,12 @@ SCORES = {
 }
 
 
-def compose(name, bars, variant):
+def compose(name, bars, variant, opening=None, tempo=None):
     bpm, chords, pattern = SCORES[name]
+    if tempo is not None:
+        bpm = direction.number(tempo, "bpm")
+        if not 40 <= bpm <= 220:
+            raise ValueError("Choose 40–220 BPM")
     beat = 60 / bpm
     bar = 4 * beat
     size = round(bars * bar * RATE)
@@ -45,7 +51,9 @@ def compose(name, bars, variant):
             for i, pitch in enumerate(notes):
                 note(at,pitch,2.3*bar,.043,(i-1.5)*.4,.48,2*bar)
         note(at,bass,bar,.125,0,.026,bar*.56)
-        if variant == "air" or j >= bars-2:
+        if j < 2 and opening == "texture":
+            continue
+        if (variant == "air" and not (j < 2 and opening == "arpeggio")) or j >= bars-2:
             continue
         for h,(q,i) in enumerate(pattern):
             if (j%8 < 2 and h%2) or (j%4 == 3 and q >= 2):
@@ -58,6 +66,10 @@ def compose(name, bars, variant):
         if variant == "drive" and 2 <= j%8 <= 6:
             for q in (0,1.5,3):
                 note(at+q*beat,bass+12,.28,.085,0,.005,.085,1.1)
+    if opening == "action":
+        start = round(bar * RATE)
+        audio[:start] = 0
+        audio[start:start+RATE//5] *= np.linspace(0,1,RATE//5)[:,None]
     n = min(size//2, RATE)
     audio[-n:] *= np.linspace(1,0,n)[:,None]
     return audio
@@ -69,10 +81,21 @@ def main():
     parser.add_argument("--variant", choices=("air","motif","drive"), default="motif")
     parser.add_argument("--bars", type=int, default=32)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--project", type=Path, help="Use the project music plan and optional word timing")
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--opening", choices=direction.OPENINGS)
+    parser.add_argument("--bpm", type=float)
     args = parser.parse_args()
     if not 4 <= args.bars <= 128 or args.out.suffix.lower() != ".wav":
         parser.error("Choose 4–128 bars and a new .wav path")
-    audio = compose(args.theme,args.bars,args.variant)
+    root = args.project or Path.cwd()
+    plan = direction.load_plan(root, args.plan) if args.project or args.plan else {}
+    if args.opening:
+        plan["opening"] = args.opening
+    tempo = args.bpm if args.bpm is not None else plan.get("bpm")
+    audio = compose(args.theme, args.bars, args.variant, direction.opening(plan), tempo)
+    spans = direction.breaks(plan, root, len(audio)/RATE)
+    audio = direction.apply_breaks(audio, RATE, spans)
     with args.out.open("xb") as file, wave.open(file,"wb") as stream:
         stream.setparams((2,2,RATE,0,"NONE","not compressed"))
         stream.writeframes((np.clip(audio,-1,1)*32767).astype("<i2").tobytes())

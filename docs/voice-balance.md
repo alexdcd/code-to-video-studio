@@ -24,6 +24,69 @@ Music targets 12 dB below speech, effects 9 dB. Reports flag margins more than 3
 
 Compare the before and after reports and listen. For an accepted export replace **all clips of that bus** with the single new WAV at start 0 and volume 1, using the WAV duration and no extra fades or offsets. Keep the original project for revisions. The export already includes the original gains and timing. Never stack it over the original or apply the correction twice. The tool does not overwrite existing WAVs or edit HTML.
 
+## Direct a moment
+
+An intentional effect may be louder than a syllable. Check whether the gesture reads and the line stays clear at a fixed listening level. Use `musica/music-plan.json` in the project or supply a JSON file with `--plan`. Times are absolute seconds on the final timeline.
+
+```json
+{
+  "opening": "auto",
+  "bpm": 104,
+  "separate_sfx": true,
+  "sections": [{"id":"question","function":"pregunta","start":0,"end":6.2}],
+  "music_breaks": [
+    {"start":4.58, "end":{"section":"question","edge":"end","offset":-0.07},
+     "fade_out":0.14,"fade_in":0.32,"drop_db":18}
+  ],
+  "layers": {"events": [
+    {"id":"number","time":7.5,"duration":0.65,"role":"hero","tail":0.1}
+  ]}
+}
+```
+
+This is a timing example for the shared tools. Add the values to an existing production plan alongside its required fields. Only tag effects that actually sound. A role on a hit in `hits[]` also works.
+
+- `hero` protects the marked sound and its tail in the optional effects export. The report lists coincident words and hits when timing logs exist. A printed stem protects everything underneath the accent, so reduce any competing layer before mixing. The peak safety trim still applies to the whole export.
+- `narrative` follows the usual speech target. Blocks containing only `ambient` markers get 3 dB more clearance. Unmarked material keeps the previous behavior.
+- Use the actual sound duration. A matching `assets/audio/capas.json` supplies rendered lengths when available, otherwise the defaults are 0.5 s plus an 80 ms tail. Reports exclude protected samples from both sides of the comparison.
+- A music break fades down before `start`, holds to `end`, then recovers. A 96 dB drop gives digital silence. Overlapping dips use the deepest gain. Keep the narration and effects on separate tracks.
+- A timestamp can reference a section or a line in `assets/audio/voz.js` (JSON assigned to `window.VOZ`). For example, `{"line":"intro","word":2,"edge":"start","offset":-0.08}` means 80 ms before the third word. Omit `word` for line timing. Refresh timings after edits.
+
+```sh
+pnpm run audio:balance proyectos/example --bus effects --plan direction.json --out effects.wav
+pnpm run audio:balance proyectos/example --breaks --plan direction.json --out score.wav
+pnpm run audio:bed mecanismo --project proyectos/example --plan direction.json --bars 16 --out intro.wav
+```
+
+Use `--breaks` only with music that still needs these dips. Bed generation already applies plan breaks. `--opening texture` holds back the motif for two bars, `action` leaves the first bar to the object, and `arpeggio` opens with the pattern. `auto` considers the first section's function and ID, choosing texture for a question, action for a demo and arpeggio otherwise. Set `--bpm` or the plan tempo. Omit a plan and these flags to reproduce previous beds.
+
+## Select recordings by visible action
+
+Register your recordings with `pnpm run sfx:catalog add --help` and inspect the available gestures with `pnpm run sfx:catalog list --json`. Save an action sheet such as this one in `actions.json`.
+
+```json
+{
+  "duration": 12,
+  "actions": [
+    {"id":"key1","gesture":"pulsar-tecla","time":1.3,"group":"keyboard","role":"ambient","tags":["seco"]},
+    {"id":"key2","gesture":"pulsar tecla","time":1.7,"group":"keyboard","role":"ambient"},
+    {"id":"reveal","gesture":"aterrizar","time":6.4,"align":"peak","role":"hero","energy":"high","max_duration":1}
+  ]
+}
+```
+
+```sh
+pnpm run sfx:catalog assign actions.json
+pnpm run sfx:catalog assign actions.json --project proyectos/example --out selection.json
+pnpm run audio:balance proyectos/example --bus effects --plan selection.json
+```
+
+The first command previews choices. With `--project`, the tool copies selected files and credits into the project. It never edits HTML or replaces a plan. Place the returned `audio_tags` in the composition, checking track indices, or use `layers.events` with a compatible mixer. Use just one route. Include any required credits from `credits_to_publish`. Rerun after changing narration.
+
+Labels ignore accents, case and separators. An exact gesture outranks a matching tag. Set a project `style` or per-action `family` to constrain matches. Family-only fallback requires `allow_family: true`. Energy, tags and prior use rank candidates. Repeated groups keep their recording. `sound` pins a compatible catalog ID. Missing gestures and sounds that cannot fit appear in `unmatched`. The catalog can be empty on a fresh install.
+
+Alignment defaults to the recording start. Choose `peak` to place the strongest 10 ms block at the action, or `end` for a rise into a cut. Peaks closer than 150 ms are reported in `nearby_peaks`. An ambient effect near a hero gets half its suggested gain. Explicit gains are preserved. Listen for pre-echo, excessive tails and repeated gestures before accepting the selection.
+
 ## Optional instrumental beds
 
 ```sh

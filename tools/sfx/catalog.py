@@ -278,8 +278,8 @@ def check():
     return 0
 
 
-def stage(args):
-    project = Path(args.project).expanduser().resolve()
+def copy_selection(project, ids):
+    project = Path(project).expanduser().resolve()
     if not project.is_dir():
         raise ValueError(f"El proyecto no existe: {project}")
     target = project / "assets" / "sfx"
@@ -287,7 +287,7 @@ def stage(args):
         raise ValueError("El destino de SFX no debe ser un enlace simbólico")
     found = all_sounds()
     selected = []
-    for ident in dict.fromkeys(args.ids):
+    for ident in dict.fromkeys(ids):
         if ident not in found:
             raise ValueError(f"ID desconocido: {ident}")
         base, item = found[ident]
@@ -324,6 +324,27 @@ def stage(args):
         heading = "# Créditos SFX\n\n" if not existing else ("" if existing.endswith("\n") else "\n")
         with credits_path.open("a", encoding="utf-8") as out:
             out.write(heading + "\n".join(new_lines) + "\n")
+    return pools, credits
+
+
+def assign(args):
+    sys.path.insert(0, str(ROOT / "scripts/lib"))
+    try:
+        import sfx_assignment
+        if args.out and os.path.lexists(args.out):
+            raise ValueError("El archivo de salida ya existe")
+        data = sfx_assignment.run(args, sys.modules[__name__])
+    finally:
+        sys.path.pop(0)
+    text = json.dumps(data, ensure_ascii=False, indent=2)
+    if args.out:
+        with open(args.out, "x", encoding="utf-8") as out:
+            out.write(text + "\n")
+    print(text)
+
+
+def stage(args):
+    pools, credits = copy_selection(args.project, args.ids)
     print(json.dumps({"pools": pools, "credits_to_publish": credits}, ensure_ascii=False, indent=2))
     print("Los archivos están listos para tu línea de tiempo; no se modificó ninguna mezcla.", file=sys.stderr)
 
@@ -357,6 +378,11 @@ def main(argv=None):
     s.add_argument("--project", required=True)
     s.add_argument("ids", nargs="+")
     s.set_defaults(func=stage)
+    m = sub.add_parser("assign", help="Elegir efectos por acción, intensidad, estilo y tiempo")
+    m.add_argument("actions", help="JSON del storyboard")
+    m.add_argument("--project", help="Copiar solo las tomas elegidas y sus créditos a este proyecto")
+    m.add_argument("--out", help="Guardar el resultado en un JSON nuevo")
+    m.set_defaults(func=assign)
     args = p.parse_args(argv)
     try:
         args.func(args)

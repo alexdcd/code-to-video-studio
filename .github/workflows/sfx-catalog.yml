@@ -30,5 +30,7 @@ jobs:
         run: python -m pip install -r tools/sfx/requirements.txt
       - name: Test catalog and public CLI
         run: python -m unittest discover -s tools/sfx -p 'test_catalog*.py'
+      - name: Test timing, foreground effects and music breaks
+        run: python scripts/tests/test_sound_direction.py
       - name: Check empty catalog through the public wrapper
         run: node scripts/sfx-catalog.mjs check
