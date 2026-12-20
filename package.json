@@ -10,6 +10,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "audio:balance": "node scripts/audio-tools.mjs balance",
+    "audio:bed": "node scripts/audio-tools.mjs bed",
     "setup": "node scripts/setup.mjs",
     "new": "node scripts/new.mjs",
     "dev": "node scripts/in-project.mjs dev",
