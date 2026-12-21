@@ -246,14 +246,32 @@ def register(args):
     print(f"Registrado: {args.id} ({duration:.2f}s) → {dst}")
 
 
+def shared(name):
+    """Import a shared selection module from scripts/lib without leaving it on sys.path."""
+    sys.path.insert(0, str(ROOT / "scripts/lib"))
+    try:
+        return __import__(name)
+    finally:
+        sys.path.pop(0)
+
+
 def list_sounds(args):
     matches = []
+    selection = None
+    if args.gesture:
+        try:
+            selection = shared("sfx_assignment")
+            vocabulary = selection.load_vocabulary()
+            wanted = selection.canonical(args.gesture, vocabulary)
+        except (ImportError, OSError):  # copia suelta sin scripts/lib: solo coincidencia literal
+            selection = None
     for ident, (base, item) in sorted(all_sounds().items()):
         if args.family and args.family != item.get("family"):
             continue
         if args.style and args.style not in item.get("styles", []) and "all" not in item.get("styles", []):
             continue
-        if args.gesture and args.gesture not in item.get("gesture", ""):
+        if args.gesture and args.gesture not in item.get("gesture", "") \
+                and not (selection and selection.canonical(item.get("gesture", "-"), vocabulary) == wanted):
             continue
         if args.energy and args.energy != item.get("energy"):
             continue
@@ -327,15 +345,23 @@ def copy_selection(project, ids):
     return pools, credits
 
 
+def vocab(args):
+    """Cobertura de la biblioteca por acción canónica: qué gestos tienen grabaciones y cuáles dependen de sustitutos."""
+    data = shared("sfx_assignment").coverage(all_sounds())
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return
+    for row in data["gestures"]:
+        print(f"{row['gesture']:16} {row['family']:9} grabaciones {row['recordings']:3}  "
+              f"sustitutos {row['related']:3}  síntesis {row['synth'] or '-'}")
+    for gesture, count in data["uncategorized"].items():
+        print(f"{gesture:16} (fuera del vocabulario) grabaciones {count:3}")
+
+
 def assign(args):
-    sys.path.insert(0, str(ROOT / "scripts/lib"))
-    try:
-        import sfx_assignment
-        if args.out and os.path.lexists(args.out):
-            raise ValueError("El archivo de salida ya existe")
-        data = sfx_assignment.run(args, sys.modules[__name__])
-    finally:
-        sys.path.pop(0)
+    if args.out and os.path.lexists(args.out):
+        raise ValueError("El archivo de salida ya existe")
+    data = shared("sfx_assignment").run(args, sys.modules[__name__])
     text = json.dumps(data, ensure_ascii=False, indent=2)
     if args.out:
         with open(args.out, "x", encoding="utf-8") as out:
@@ -378,6 +404,9 @@ def main(argv=None):
     s.add_argument("--project", required=True)
     s.add_argument("ids", nargs="+")
     s.set_defaults(func=stage)
+    v = sub.add_parser("vocab", help="Acciones canónicas, alias y cobertura de la biblioteca")
+    v.add_argument("--json", action="store_true", help="Lista estructurada para agentes")
+    v.set_defaults(func=vocab)
     m = sub.add_parser("assign", help="Elegir efectos por acción, intensidad, estilo y tiempo")
     m.add_argument("actions", help="JSON del storyboard")
     m.add_argument("--project", help="Copiar solo las tomas elegidas y sus créditos a este proyecto")

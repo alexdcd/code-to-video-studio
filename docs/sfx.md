@@ -27,6 +27,8 @@ pnpm run sfx:catalog stage --project ./proyectos/my-video click-soft
 
 IDs and families are lowercase slugs; energy is `low`, `medium` or `high`. Filters include `--style`, `--gesture`, `--energy` and `--tag`. Supported formats are WAV, OGG, FLAC and MP3, up to 120 seconds, mono or stereo. `add`, `check` and `stage` verify decoding with SoundFile; the catalog records a SHA-256 hash, and `stage` refuses to replace different files. The resulting JSON groups staged paths by family under `pools`; use those files with your own timeline or editor. A `cc-by` recording needs `--credit`; `pixabay` and `licensed` need `--license-ref` and remain personal-only. `stage` preserves and appends required CC BY attribution in the project's `assets/sfx/CREDITS.md`.
 
+`pnpm run sfx:catalog vocab` shows how many recordings cover each action of the shared vocabulary. To place recordings on visible actions, see [Select recordings by visible action](voice-balance.md#select-recordings-by-visible-action).
+
 The catalog does not automatically mix audio or remove any sound already baked into a track. Listen to the selected files and check their rights and placement before publishing a video.
 
 ## Rank candidates

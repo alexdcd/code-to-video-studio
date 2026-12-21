@@ -62,7 +62,7 @@ Use `--breaks` only with music that still needs these dips. Bed generation alrea
 
 ## Select recordings by visible action
 
-Register your recordings with `pnpm run sfx:catalog add --help` and inspect the available gestures with `pnpm run sfx:catalog list --json`. Save an action sheet such as this one in `actions.json`.
+Register your recordings with `pnpm run sfx:catalog add --help`. `pnpm run sfx:catalog vocab` shows, for each canonical action, how many recordings, related substitutes and synthesized fallbacks you have. Save an action sheet such as this one in `actions.json`.
 
 ```json
 {
@@ -70,7 +70,9 @@ Register your recordings with `pnpm run sfx:catalog add --help` and inspect the 
   "actions": [
     {"id":"key1","gesture":"pulsar-tecla","time":1.3,"group":"keyboard","role":"ambient","tags":["seco"]},
     {"id":"key2","gesture":"pulsar tecla","time":1.7,"group":"keyboard","role":"ambient"},
-    {"id":"reveal","gesture":"aterrizar","time":6.4,"align":"peak","role":"hero","energy":"high","max_duration":1}
+    {"id":"card","gesture":"slide","time":3.2},
+    {"id":"mark","gesture":"subrayar","time":4.8,"max_duration":0.9},
+    {"id":"reveal","gesture":"aterrizar","time":6.4,"energy":"high","max_duration":1,"lead":1.5,"sub":true}
   ]
 }
 ```
@@ -83,9 +85,15 @@ pnpm run audio:balance proyectos/example --bus effects --plan selection.json
 
 The first command previews choices. With `--project`, the tool copies selected files and credits into the project. It never edits HTML or replaces a plan. Place the returned `audio_tags` in the composition, checking track indices, or use `layers.events` with a compatible mixer. Use just one route. Include any required credits from `credits_to_publish`. Rerun after changing narration.
 
-Labels ignore accents, case and separators. An exact gesture outranks a matching tag. Set a project `style` or per-action `family` to constrain matches. Family-only fallback requires `allow_family: true`. Energy, tags and prior use rank candidates. Repeated groups keep their recording. `sound` pins a compatible catalog ID. Missing gestures and sounds that cannot fit appear in `unmatched`. The catalog can be empty on a fresh install.
+`scripts/lib/sfx_vocabulary.json` maps Spanish and English labels to 28 canonical actions, such as text appearing, taps, typing, counters, charts, camera moves, transitions, reveals, impacts, tension, turns and signatures. Labels ignore accents, case and separators, so `slide`, `cruzar` and `desplazar` reach the same action. Each action has a family, a default alignment, an optional default role and related substitutes. An exact gesture outranks an alias, then a matching tag, then a related action. Set a project `style` or per-action `family` to constrain matches. Family-only fallback requires `allow_family: true`. Energy, tags and prior use rank candidates. `sound` pins a compatible catalog ID. The catalog can be empty on a fresh install.
 
-Alignment defaults to the recording start. Choose `peak` to place the strongest 10 ms block at the action, or `end` for a rise into a cut. Peaks closer than 150 ms are reported in `nearby_peaks`. An ambient effect near a hero gets half its suggested gain. Explicit gains are preserved. Listen for pre-echo, excessive tails and repeated gestures before accepting the selection.
+Alignment follows the action unless you set `align`. Most actions put the recording's strongest 10 ms block on the action (`peak`). Tension ends on it (`end`). Counters, charts, data, notifications, success, errors, glitches, strokes, matter and disappearances start on it (`start`), skipping any leading silence so the attack is not late. Roles default to `narrative`, except impacts, sub drops, turns and signatures, which are `hero`. Recordings longer than the role allows (hero 4 s, narrative 2.5 s, ambient 1.5 s, or `max_duration`) lose their tail with a short fade, or their head for tension. `trim: false` keeps the whole recording or rejects it.
+
+`lead` adds a narrative tension rise of that many seconds ending on the action, and `sub: true` adds a low drop at its peak with the action's role. Neither companion is thinned. `max_per_second` (default 4, 0 disables) drops background layers when too many distinct actions peak within one second, never heroes. While it is on, an effect of the same family peaking within 80 ms of a different action is dropped as masked. Results list both cases in `thinned`.
+
+A group keeps one recording, so a repeated gesture sounds like the same object. Separate groups rotate through equivalent recordings and penalize a sound another group used in the previous 4 s. When one recording serves several groups, its events carry a light `variation` and `vary_pitch` for mixers that support them, except success, notification and reveal sounds, whose pitch carries meaning. `repetition` counts events and groups per recording and `summary` counts matches, unmatched actions, thinned layers and distinct sounds. Missing gestures appear in `unmatched` with the synthesized `fallback` the vocabulary suggests. Set `synth: true` in the plan or an action to emit that fallback in `layers.events` for a mixer that renders it. `audio_tags` only lists recordings.
+
+Gains aim at -14 dBFS RMS for heroes, -21 for narrative and -27 for ambient effects, within the recording's peak headroom. Explicit gains are preserved. An ambient effect near a hero gets half its suggested gain. Peaks closer than 150 ms are reported in `nearby_peaks`. The selection carries each event's `role`, so `audio:balance --bus effects --plan selection.json --out` protects heroes and tucks the rest under speech. Listen for pre-echo, excessive tails and repeated gestures before accepting the selection.
 
 ## Optional instrumental beds
 
