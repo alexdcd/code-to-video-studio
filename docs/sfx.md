@@ -14,7 +14,7 @@ The optional environment installs NumPy and SoundFile for analysis and decoding;
 
 ## Catalog recordings
 
-The bundled catalog `kit/sfx/catalogo.json` ships eleven CC0 foley recordings from Freesound (paper, pencil, key, knuckle, switch, clasp, box, whooshes and a mouth pop). Each entry records its source page, author and hash. Your own files and their metadata stay under `~/.code-to-video-studio/sfx/`, outside the Git checkout. Register only recordings you have the right to use, and retain any required attribution or license reference. The catalog does not grant redistribution rights.
+The bundled catalog `kit/sfx/catalogo.json` ships 46 recordings: eleven CC0 foley sounds from Freesound (paper, pencil, key, knuckle, switch, clasp, box, whooshes and a mouth pop) and 35 page, flip and paper-transition sounds recorded by Alex DC and shared with the Studio. Each entry records its source, author and hash. Your own files and their metadata stay under `~/.code-to-video-studio/sfx/`, outside the Git checkout. Register only recordings you have the right to use, and retain any required attribution or license reference. The catalog does not grant redistribution rights.
 
 ```bash
 pnpm run sfx:catalog add ./click.wav --id click-soft --name "Soft click" \

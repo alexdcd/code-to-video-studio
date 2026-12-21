@@ -252,6 +252,731 @@
       "description": "Siseo con ataque centrado y estrecho. Para un salto o un desplazamiento rápido.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Dalesome"
+    },
+    {
+      "id": "paginas-libro-1",
+      "name": "Páginas de libro 1",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-1.mp3",
+      "duration": 2.28,
+      "sha256": "679d4fe3742f7d8c6fd0a71e8d183ac1d19dbf9a95cf932a8afdda06925eeec9",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (1).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-2",
+      "name": "Páginas de libro 2",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-2.mp3",
+      "duration": 2.4,
+      "sha256": "15da83466316f22696232ba3eba36dff22034e9435579455ca516b267dab0289",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (2).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-3",
+      "name": "Páginas de libro 3",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-3.mp3",
+      "duration": 2.016,
+      "sha256": "4a5772c6a65172a2c9e07c353f0c2604ec5c61fe8506d7604569c56de18dac7b",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (3).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-4",
+      "name": "Páginas de libro 4",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-4.mp3",
+      "duration": 2.64,
+      "sha256": "f48938c65affa3819e5c09c823e6f51e14267a5972af57e027d1f1461574d21a",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (4).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-5",
+      "name": "Páginas de libro 5",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-5.mp3",
+      "duration": 1.992,
+      "sha256": "4b6381958b20b3f426a2fc101b176e21e98e32371445b3ff317bc8e379009bce",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (5).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-6",
+      "name": "Páginas de libro 6",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-6.mp3",
+      "duration": 1.2,
+      "sha256": "d5cbcd9787848432fd1e0e75126ebb3c20ef3cf8d39fd008cebc503cbd3d4de1",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (6).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "paginas-libro-7",
+      "name": "Páginas de libro 7",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina"
+      ],
+      "file": "files/paginas-libro-7.mp3",
+      "duration": 1.368,
+      "sha256": "f053c4242a9711fc296fbcf987696bb5e727e438d8bd6799178992f8142699b7",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Book Pages (7).wav»",
+      "description": "Página de libro que pasa.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "hojear-1",
+      "name": "Hojear 1",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "hojear",
+        "varias"
+      ],
+      "file": "files/hojear-1.mp3",
+      "duration": 2.742857,
+      "sha256": "2aec50da2ac88dd15637d16ddd5f3617269d55b65fe8f6f3663195ea24de4e03",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Flipping Long (1).wav»",
+      "description": "Varias páginas seguidas.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "hojear-2",
+      "name": "Hojear 2",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "hojear",
+        "varias"
+      ],
+      "file": "files/hojear-2.mp3",
+      "duration": 2.011429,
+      "sha256": "8f85cc514770fa378ac7d88699a5ee4aa06e890931904ddc29814467120b42b6",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Flipping Long (2).wav»",
+      "description": "Varias páginas seguidas.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "hojear-3",
+      "name": "Hojear 3",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "hojear",
+        "varias"
+      ],
+      "file": "files/hojear-3.mp3",
+      "duration": 4.806531,
+      "sha256": "4a565eb44f6de09660d817e8b1ce10aec3e7b7bc5c4e01dd2ef7142ffb8f2ba8",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Flipping Long (3).wav»",
+      "description": "Varias páginas seguidas.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-1",
+      "name": "Pasar página 1",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-1.mp3",
+      "duration": 0.940408,
+      "sha256": "5660b619e5a05eac8a1788f3650afb1f043efcb820d8f4788f2375786442a370",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (1).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-2",
+      "name": "Pasar página 2",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-2.mp3",
+      "duration": 1.201633,
+      "sha256": "53c361467d3524ed483eafe31a351db9032c5c6e4870dd64539094e7c6c641fd",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (2).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-3",
+      "name": "Pasar página 3",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-3.mp3",
+      "duration": 0.731429,
+      "sha256": "574ac8b9ae1467bc5b611f20e0dda0b97e862148f46f32a52927be9d9eaed46c",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (3).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-4",
+      "name": "Pasar página 4",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-4.mp3",
+      "duration": 1.17551,
+      "sha256": "b0038f02376ad2800a78f9ddcf191453ea486bb2b64402f1598cd474f294cb98",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (4).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-5",
+      "name": "Pasar página 5",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-5.mp3",
+      "duration": 1.17551,
+      "sha256": "7446db2149fab717784dc9518894f4bc835a17de87c71be9bba210350e2260c4",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (5).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-6",
+      "name": "Pasar página 6",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-6.mp3",
+      "duration": 1.018776,
+      "sha256": "40d3c4a97d9d6588fdfff1b023b0042cdb86315807963993ee2900eaa81d32ff",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (6).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-7",
+      "name": "Pasar página 7",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-7.mp3",
+      "duration": 1.306122,
+      "sha256": "f9568b70ddf3dc9bf74135cad262bf7a1cce190874cef11dd587fa5ded8d9e0e",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (7).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-8",
+      "name": "Pasar página 8",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-8.mp3",
+      "duration": 0.757551,
+      "sha256": "628b3893eac1e497c1b27d3b0dd415eedb1319d8a144a4d6713f8dc1b441a998",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (8).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-9",
+      "name": "Pasar página 9",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-9.mp3",
+      "duration": 0.862041,
+      "sha256": "1a5f04f8b01a9a25c40aaa0d75715af524f1b1714129aba9b6657a28df5904e0",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (9).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pasar-pagina-10",
+      "name": "Pasar página 10",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina"
+      ],
+      "file": "files/pasar-pagina-10.mp3",
+      "duration": 1.880816,
+      "sha256": "8f3e4b350e7394c0211a32ac3a06c6fe538a1506b3a4cfcaffd94390f2efec50",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Page Turning  (10).wav»",
+      "description": "Pasar una página.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-1",
+      "name": "Página de transición 1",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-1.mp3",
+      "duration": 1.44,
+      "sha256": "32892ea5e52595ca202168a5eb27873ef671f6c61de49d339e0a8b5015d0c745",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (1).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-2",
+      "name": "Página de transición 2",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-2.mp3",
+      "duration": 1.44,
+      "sha256": "ef82664bfedeb2a7b000e1445f04f97f75023aac156f86855aa50179689fc83a",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (2).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-3",
+      "name": "Página de transición 3",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-3.mp3",
+      "duration": 1.44,
+      "sha256": "b493eb310b8bfc0a9c1406d542e31491538532dcf507d77a9838a2794ae05f9a",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (3).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-4",
+      "name": "Página de transición 4",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-4.mp3",
+      "duration": 1.704,
+      "sha256": "6e0f2af4280ad53a61a2b4bc583c2a7d46fefe78b53ea80548e3d910c57351ca",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (4).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-5",
+      "name": "Página de transición 5",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-5.mp3",
+      "duration": 1.44,
+      "sha256": "1d0f65003099e744236ca972b42b00a7cb55e8e2afad621e16e8b8cc68d444f1",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (5).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-6",
+      "name": "Página de transición 6",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-6.mp3",
+      "duration": 1.44,
+      "sha256": "8f39ee5a92ee67e2231c455fef64ec67ea940c24402e932472add40b52ade66f",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (6).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-7",
+      "name": "Página de transición 7",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-7.mp3",
+      "duration": 1.44,
+      "sha256": "51cf2414999fc673f148b6a11caa67c29fc08364cb0cab6a29df96d66076f785",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (7).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-8",
+      "name": "Página de transición 8",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-8.mp3",
+      "duration": 2.04,
+      "sha256": "cc8c98c81b727851bbb765e14008f2d6b1ac8f6fc3c1974d3764f562b7e9ec66",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (8).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-9",
+      "name": "Página de transición 9",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-9.mp3",
+      "duration": 1.44,
+      "sha256": "335323bbfdcec5036a2b93030defd527c448c13058a9eed000b81b21a83f7938",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (9).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-10",
+      "name": "Página de transición 10",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-10.mp3",
+      "duration": 2.136,
+      "sha256": "644f6c7bc9e78204f0c52dc3eb898ce6babc25cb79b63f539f81f9ea816f5e28",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (10).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-11",
+      "name": "Página de transición 11",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-11.mp3",
+      "duration": 1.44,
+      "sha256": "8edc42b6e6703231d98cdaf581d7f4c5837d52887f86e9d742c56d73e74f0cb8",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (11).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-12",
+      "name": "Página de transición 12",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-12.mp3",
+      "duration": 1.44,
+      "sha256": "34d6e82766603752b646c499b20997de9cd4156b6a87b0608d1b91fb17b953bd",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (12).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-13",
+      "name": "Página de transición 13",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-13.mp3",
+      "duration": 1.776,
+      "sha256": "b7b1e8b8be0a3fadf4607daa75398567d8673ffd993f4abaa3fc8ab138675612",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (13).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-14",
+      "name": "Página de transición 14",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-14.mp3",
+      "duration": 1.44,
+      "sha256": "518407c7edfe4c3a370912cab485f4c916786f69c2dbf98c762022ab80c85756",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (14).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
+    },
+    {
+      "id": "pagina-transicion-15",
+      "name": "Página de transición 15",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pagina",
+        "transicion"
+      ],
+      "file": "files/pagina-transicion-15.mp3",
+      "duration": 1.776,
+      "sha256": "e13857821c853896815193cb9c219352c04c7baead895ee26785848c8b42fb00",
+      "license": "own",
+      "source": "Alex DC · grabación propia (FL Studio 20) · original «Turn Page Transition (15).wav»",
+      "description": "Página que pasa como transición visible.",
+      "credit": "Alex DC"
     }
   ]
 }
