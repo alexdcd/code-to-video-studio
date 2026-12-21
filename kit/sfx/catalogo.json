@@ -1,4 +1,257 @@
 {
   "version": 1,
-  "sounds": []
+  "sounds": [
+    {
+      "id": "bambu-barrido",
+      "name": "Barrido de bambú",
+      "family": "transition",
+      "gesture": "barrer",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "aire",
+        "corto"
+      ],
+      "file": "files/bambu-barrido.mp3",
+      "duration": 0.496327,
+      "sha256": "18bab6ab4fa3c399affe8bcc527cf37ce0392d6d2a9360fb02a0fc6cea2bd398",
+      "license": "cc0",
+      "source": "https://freesound.org/people/qubodup/sounds/60007/ · MP3 HQ: https://cdn.freesound.org/previews/60/60007_71257-hq.mp3",
+      "description": "Soplo estéreo con cresta muy temprana y caída progresiva. Para barridos bruscos.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "qubodup"
+    },
+    {
+      "id": "broche-metal",
+      "name": "Broche metálico de botella",
+      "family": "object",
+      "gesture": "cerrar-broche",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "metal",
+        "mecanico"
+      ],
+      "file": "files/broche-metal.mp3",
+      "duration": 0.235102,
+      "sha256": "c12f013c225e45c1de2b2a8789e239fed4ae454591343f37c994d32739a4912f",
+      "license": "cc0",
+      "source": "https://freesound.org/people/_sinny_/sounds/822397/ · MP3 HQ: https://cdn.freesound.org/previews/822/822397_14007850-hq.mp3",
+      "description": "Dos contactos próximos, el segundo más brillante. Para un cierre o encaje.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "_sinny_"
+    },
+    {
+      "id": "caja-carton",
+      "name": "Caída de caja de cartón",
+      "family": "impact",
+      "gesture": "aterrizar",
+      "energy": "high",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "carton",
+        "golpe"
+      ],
+      "file": "files/caja-carton.mp3",
+      "duration": 12.773878,
+      "sha256": "0c60b4636e8b5e3a9ae50557d8bbc65a6dcd75a11962b828078bca649a9460e8",
+      "license": "cc0",
+      "source": "https://freesound.org/people/j1987/sounds/95561/ · MP3 HQ: https://cdn.freesound.org/previews/95/95561_367313-hq.mp3",
+      "description": "Serie de caídas huecas con rebote. El primer golpe permite un recorte corto.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "j1987"
+    },
+    {
+      "id": "interruptor-linterna",
+      "name": "Interruptor de linterna",
+      "family": "object",
+      "gesture": "activar-interruptor",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "mecanico",
+        "corto"
+      ],
+      "file": "files/interruptor-linterna.mp3",
+      "duration": 0.20898,
+      "sha256": "885c3c37b45a08e365c6a1d0dd0e303cc999eb6d1d58c2f9b6c0b84e9021a650",
+      "license": "cc0",
+      "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/457463/ · MP3 HQ: https://cdn.freesound.org/previews/457/457463_4921277-hq.mp3",
+      "description": "Clic pequeño con algo de recorrido antes del disparo. Para una activación discreta.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Rudmer_Rotteveel"
+    },
+    {
+      "id": "lapiz-grafito",
+      "name": "Grafito sobre papel",
+      "family": "paper",
+      "gesture": "trazar-lapiz",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "grafito",
+        "fibra"
+      ],
+      "file": "files/lapiz-grafito.mp3",
+      "duration": 3.792,
+      "sha256": "792fcd14894e5fdc424516a2aeb869755947be49c2ae6268216bbdfb39d5c1f0",
+      "license": "cc0",
+      "source": "https://freesound.org/people/Joao_Janz/sounds/485310/ · MP3 HQ: https://cdn.freesound.org/previews/485/485310_9961300-hq.mp3",
+      "description": "Secuencia de trazos de grafito con varios ataques aislables y sin golpe grave.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Joao_Janz",
+      "requires": [
+        "lapiz",
+        "grafito",
+        "dibujar",
+        "boceto",
+        "garabato",
+        "a-mano",
+        "cuaderno",
+        "escribir-a-mano"
+      ]
+    },
+    {
+      "id": "madera-nudillo",
+      "name": "Nudillo contra madera",
+      "family": "impact",
+      "gesture": "golpear",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "madera",
+        "grave"
+      ],
+      "file": "files/madera-nudillo.mp3",
+      "duration": 0.966531,
+      "sha256": "e1635813031d126a04d8db80ab8bf95c61299e4891241695aada36d8508910d9",
+      "license": "cc0",
+      "source": "https://freesound.org/people/Mrguff/sounds/369710/ · MP3 HQ: https://cdn.freesound.org/previews/369/369710_2855293-hq.mp3",
+      "description": "Golpe con cuerpo medio-grave, ataque duro y cola de sala.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Mrguff"
+    },
+    {
+      "id": "papel-desliza",
+      "name": "Hoja sobre escritorio",
+      "family": "paper",
+      "gesture": "deslizar-papel",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "roce",
+        "mono"
+      ],
+      "file": "files/papel-desliza.mp3",
+      "duration": 1.416,
+      "sha256": "94c04ad5d473b6bec30a7ac55c309b9f1c3612fbb7c275f410496c9d1b910fce",
+      "license": "cc0",
+      "source": "https://freesound.org/people/semccab/sounds/154403/ · MP3 HQ: https://cdn.freesound.org/previews/154/154403_2592496-hq.mp3",
+      "description": "Roce bajo e irregular sin golpe final. Para una pieza de papel que se desplaza.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "semccab"
+    },
+    {
+      "id": "papel-pagina",
+      "name": "Vuelta de página",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "fibra",
+        "editorial"
+      ],
+      "file": "files/papel-pagina.mp3",
+      "duration": 0.984,
+      "sha256": "0bd44c4d21141587dafce18ddb285ff58ce14403952329f0e1401e0a6b80bec5",
+      "license": "cc0",
+      "source": "https://freesound.org/people/HenKonen/sounds/757221/ · MP3 HQ: https://cdn.freesound.org/previews/757/757221_10938187-hq.mp3",
+      "description": "Crujido inicial con un segundo roce tenue. Para revelar una hoja o cambiar de superficie.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "HenKonen"
+    },
+    {
+      "id": "pop-labios",
+      "name": "Pop de labios",
+      "family": "appearance",
+      "gesture": "aparecer",
+      "energy": "medium",
+      "styles": [
+        "cuaderno-vibrante"
+      ],
+      "tags": [
+        "redondo",
+        "seco"
+      ],
+      "file": "files/pop-labios.mp3",
+      "duration": 0.679184,
+      "sha256": "f710da77f4fcafb1dafb16b677b108469ee4127f03198738c3c0d3f39608aec7",
+      "license": "cc0",
+      "source": "https://freesound.org/people/deraj/sounds/202230/ · MP3 HQ: https://cdn.freesound.org/previews/202/202230_3725006-hq.mp3",
+      "description": "Ataque redondo y corto. Para un elemento que aparece o aterriza con rebote.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "deraj"
+    },
+    {
+      "id": "tecla-suave",
+      "name": "Pulsación de teclado mecánico",
+      "family": "keyboard",
+      "gesture": "pulsar-tecla",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "mecanico",
+        "teclado"
+      ],
+      "file": "files/tecla-suave.mp3",
+      "duration": 0.626939,
+      "sha256": "a347dc90986db8b8ee90fc01b0657501b3f549e04545c1743bf1a0623e7d279e",
+      "license": "cc0",
+      "source": "https://freesound.org/people/bigmonmulgrew/sounds/378083/ · MP3 HQ: https://cdn.freesound.org/previews/378/378083_6260145-hq.mp3",
+      "description": "Una tecla con ataque mate y ambiente de fondo leve. Para escritura puntual.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "bigmonmulgrew"
+    },
+    {
+      "id": "vara-corta",
+      "name": "Vara fina en el aire",
+      "family": "movement",
+      "gesture": "desplazar-rapido",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "aire",
+        "corto"
+      ],
+      "file": "files/vara-corta.mp3",
+      "duration": 0.6,
+      "sha256": "5dc0966b3f689fde08955ab18a3b8dc636cc3db96d105e90b427af54184c3016",
+      "license": "cc0",
+      "source": "https://freesound.org/people/Dalesome/sounds/352719/ · MP3 HQ: https://cdn.freesound.org/previews/352/352719_6513636-hq.mp3",
+      "description": "Siseo con ataque centrado y estrecho. Para un salto o un desplazamiento rápido.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Dalesome"
+    }
+  ]
 }

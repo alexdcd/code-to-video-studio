@@ -38,7 +38,8 @@
     "kit:test": "node --test scripts/tests/kit-*.test.mjs",
     "poses": "node scripts/poses.mjs",
     "status": "node scripts/project-status.mjs",
-    "sfx:catalog": "node scripts/sfx-catalog.mjs"
+    "sfx:catalog": "node scripts/sfx-catalog.mjs",
+    "audio:visual": "node scripts/audio-tools.mjs visual"
   },
   "dependencies": {
     "gsap": "3.15.0",

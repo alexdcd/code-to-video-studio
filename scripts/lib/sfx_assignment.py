@@ -42,6 +42,8 @@ def load_vocabulary(path=VOCABULARY):
         if entry.get("align", "start") not in ("start", "peak", "end") or entry.get("role", "narrative") not in ROLES:
             raise ValueError(f"{key}: invalid align or role")
         synth = entry.get("synth")
+        if not isinstance(entry.get("literal", False), bool):
+            raise ValueError(f"{key}: literal must be true or false")
         if synth is not None and (synth.get("kind") not in SYNTH_KINDS or
                                   not all(type(synth.get(k)) in (int, float) for k in ("level_db", "peak_ratio", "sample_peak"))):
             raise ValueError(f"{key}: invalid synth calibration")
@@ -55,12 +57,23 @@ def load_vocabulary(path=VOCABULARY):
         unknown = [r for r in entry.get("related", []) if r not in gestures]
         if unknown:
             raise ValueError(f"{ident}: unknown related gestures {unknown}")
+        for r in entry.get("related", []):  # an object sound stands in only for another view of the same object
+            if gestures[r].get("literal") and not (entry.get("literal") and gestures[r]["family"] == entry["family"]):
+                raise ValueError(f"{ident}: literal gesture {r} cannot be a substitute")
     return {"gestures": gestures, "alias": alias}
 
 
 def canonical(label, vocab):
     n = norm(label)
     return vocab["alias"].get(n, n)
+
+
+def context(action):
+    """Labels describing what the action shows: its tags plus its mood."""
+    found = labels(action.get("tags", []))
+    if action.get("mood") is not None:
+        found.add(norm(action["mood"]))
+    return found
 
 
 def match(action, item, style, vocab=None):
@@ -72,9 +85,13 @@ def match(action, item, style, vocab=None):
         return None
     tags = labels(item["tags"])
     styles = labels(item["styles"])
-    if style and style not in styles and "all" not in styles:
-        return None
+    if "all" not in styles and style not in styles and not action.get("sound"):
+        return None  # style-specific recordings (humor, a style's own kit) need that style or their own name
     own = norm(item["gesture"])
+    own_c = vocab["alias"].get(own, own)
+    seen = context(action) | {raw}
+    if item.get("requires") and not labels(item["requires"]) & seen:
+        return None  # a recognizable object or mood (clock, siren, horror screech) only plays when the action shows it
     related = vocab["gestures"].get(gesture, {}).get("related", [])
     if raw == own:
         score, reason = 100, "gesture"
@@ -82,16 +99,17 @@ def match(action, item, style, vocab=None):
         score, reason = 95, "alias"
     elif raw in tags:  # literal only: descriptive tags such as "grave" must not pull a sound into another action
         score, reason = 70, "tag"
-    elif action.get("allow_related", True) is not False and vocab["alias"].get(own, own) in related:
-        score, reason = 55 - 4 * related.index(vocab["alias"].get(own, own)), "related"
-    elif family and action.get("allow_family") is True:
+    elif action.get("allow_related", True) is not False and own_c in related:
+        kin = vocab["gestures"][own_c]["family"] == vocab["gestures"].get(gesture, {}).get("family")
+        score, reason = (78 if kin else 55) - 4 * related.index(own_c), "related"  # same-family stand-ins join the rotation
+    elif family and action.get("allow_family") is True and not vocab["gestures"].get(own_c, {}).get("literal"):
         score, reason = 35, "family"
     else:
         return None
     energy = ("low", "medium", "high")
     desired = action.get("energy", {"ambient":"low", "narrative":"medium", "hero":"high"}[action["role"]])
     score -= 8 * abs(energy.index(desired) - energy.index(item["energy"]))
-    score += 5 * min(3, len(tags & labels(action.get("tags", []))))
+    score += 5 * min(3, len(tags & seen))
     if style in styles:
         score += 5
     return score, reason
@@ -144,7 +162,8 @@ def expand(actions):
 
 def fit(length, peak_at, limit, align, t, duration, trim, onset=0.):
     """Return (start, offset, kept) or None. Long recordings keep their hit: heads trim for risers, tails otherwise.
-    A start-aligned recording skips leading silence so its attack lands on the action instead of lagging it."""
+    A start-aligned recording skips leading silence so its attack lands on the action instead of lagging it, and
+    one that would start before 0 loses its head."""
     offset = onset if trim and align == "start" and onset > .02 else 0.
     kept = length - offset
     if kept > limit:
@@ -157,8 +176,10 @@ def fit(length, peak_at, limit, align, t, duration, trim, onset=0.):
         else:
             kept = limit
     start = t - {"peak": peak_at - offset, "end": kept, "start": 0}[align]
-    if start < 0:
-        return None
+    if start < 0:  # an action in the first instants: skip the head of the recording, never its hit
+        if not trim or (align == "peak" and peak_at - offset + start < .02):
+            return None
+        offset, kept, start = offset - start, kept + start, 0.
     if start + kept > duration + 1e-6:
         if not trim or align == "end" or duration - start < max(.05, peak_at - offset + .02):
             return None
@@ -210,6 +231,9 @@ def assign(plan, library, verify, root, vocab=None):
     vocab = vocab or load_vocabulary()
     duration = number(plan.get("duration"), "duration")
     style = norm(plan["style"]) if "style" in plan else None
+    mood = plan.get("mood")
+    if mood is not None and (not isinstance(mood, str) or not mood.strip()):
+        raise ValueError("mood must be a non-empty label")
     actions = plan.get("actions")
     if duration <= 0 or not isinstance(actions, list) or not actions:
         raise ValueError("Expected duration and a non-empty actions array")
@@ -217,6 +241,9 @@ def assign(plan, library, verify, root, vocab=None):
     if type(density) is not int or density < 0:
         raise ValueError("max_per_second must be a non-negative integer (0 disables thinning)")
     ids, groups, used, last, cache = set(), {}, Counter(), {}, {}
+    origin = {ident: item.get("origin", ident) for ident, (_, item) in library.items()}  # takes cut from one recording
+    heard = Counter()  # uses per original recording, so different recordings rotate before takes of one
+    turns = Counter()  # uses per (group, recording)
     prepared, events, missing, clips, warnings = [], [], [], [], []
     for action in expand(actions):
         name = action.get("id")
@@ -229,6 +256,10 @@ def assign(plan, library, verify, root, vocab=None):
         role = action.get("role", entry.get("role", "narrative"))
         align = action.get("align", entry.get("align", "start"))
         action = dict(action, role=role, align=align)
+        if mood is not None and "mood" not in action:
+            action["mood"] = mood
+        if "mood" in action and (not isinstance(action["mood"], str) or not action["mood"].strip()):
+            raise ValueError(f"{name}: mood must be a non-empty label")
         if role not in ROLES or align not in ("start", "peak", "end"):
             raise ValueError(f"{name}: invalid role or alignment")
         if not isinstance(group, str) or not group or not norm(action.get("gesture")):
@@ -238,6 +269,8 @@ def assign(plan, library, verify, root, vocab=None):
         for flag in ("trim", "synth"):
             if not isinstance(action.get(flag, True), bool):
                 raise ValueError(f"{name}: {flag} must be true or false")
+        if action.get("variants", 1) not in (1, 2, 3, 4) or type(action.get("variants", 1)) is not int:
+            raise ValueError(f"{name}: variants must be an integer from 1 to 4")
         labels(action.get("tags", []))
         t = anchor(action.get("time"), plan, root)
         limit = number(action.get("max_duration", min(duration, ROLE_CAP[role])), "max_duration")
@@ -247,20 +280,20 @@ def assign(plan, library, verify, root, vocab=None):
     for t, name, action, group, gesture, entry, limit in sorted(prepared, key=lambda p: (p[0], p[1])):
         ranked = []
         for ident, (base, item) in library.items():
-            if group in groups and groups[group] != ident:
+            if group in groups and origin[ident] not in groups[group]:
                 continue
             if action.get("sound", ident) != ident:
                 continue
             found = match(action, item, style, vocab)
             if found is not None:
                 score, reason = found
-                penalty = min(18, 6 * used[ident])
-                user, when = last.get(ident, (None, None))
+                penalty = min(30, 12 * heard[origin[ident]] + 2 * used[ident])
+                user, when = last.get(origin[ident], (None, None))
                 if user not in (None, group) and t - when < RECENT:
                     penalty += 12
-                ranked.append((-(score - penalty), ident, reason))
-        chosen = None
-        for neg, ident, reason in sorted(ranked):
+                ranked.append((turns[group, origin[ident]], -(score - penalty), ident, reason))
+        chosen, fits = None, []
+        for _, neg, ident, reason in sorted(ranked):  # inside a group, its recordings take turns
             base, item = library[ident]
             if ident not in cache:
                 cache[ident] = measure(verify(base, item))
@@ -268,6 +301,13 @@ def assign(plan, library, verify, root, vocab=None):
             placed = fit(length, peak_at, limit, action["align"], t, duration, action.get("trim", True), onset)
             if placed is None:
                 continue
+            if chosen is not None:  # the first fitting recording is chosen; the next ones only seed a group palette
+                if origin[ident] not in fits and -neg >= best - 25:
+                    fits.append(origin[ident])
+                if len(fits) >= action.get("variants", 1):
+                    break
+                continue
+            best = -neg
             start, offset, kept = placed
             gain = min(1., .85/peak, 10**(TARGET_DB[action["role"]]/20)/rms)
             if "gain" in action:
@@ -283,8 +323,11 @@ def assign(plan, library, verify, root, vocab=None):
                 chosen.update(offset=round(offset, 6), fade_in=.01)
             if kept < length - offset - 1e-6:
                 chosen["fade_out"] = round(min(.08, kept / 4), 4)
-            groups[group] = ident
-            break
+            fits.append(origin[ident])
+            if group in groups or action.get("variants", 1) == 1:
+                break
+        if chosen is not None and group not in groups:
+            groups[group] = set(fits)
         if chosen is None and "synth" in entry and action.get("synth", plan.get("synth") is True):
             chosen = synth_event(action, entry, t, duration, limit)
             if chosen is not None:
@@ -295,12 +338,18 @@ def assign(plan, library, verify, root, vocab=None):
                 miss["fallback"] = {"kind": entry["synth"]["kind"], "align": action["align"]}
             missing.append(miss)
             continue
+        heard[origin.get(chosen["sound"], chosen["sound"])] += 1
+        turns[group, origin.get(chosen["sound"], chosen["sound"])] += 1
         used[chosen["sound"]] += 1
-        last[chosen["sound"]] = (group, t)
+        last[origin.get(chosen["sound"], chosen["sound"])] = (group, t)
         events.append(dict(id=name, group=group, stem="sfx", role=action["role"], gesture=action["gesture"],
                            canonical=gesture, **chosen,
                            **({"companion_of": action["companion_of"]} if "companion_of" in action else {})))
     events, thinned = thin(events, density)
+    mixed = {g for g in {e["group"] for e in events} if len({e["sound"] for e in events if e["group"] == g}) > 1}
+    for e in events:  # mixers treat a group as one sound, so a rotating group splits into one group per recording
+        if e["group"] in mixed:
+            e["group"] = f'{e["group"]}/{e["sound"]}'
     events.sort(key=lambda e: (e["time"], e["id"]))
     by_peak = sorted(events, key=lambda e: e["peak_time"])
     fixed = {a["id"] for a in actions if "gain" in a}
@@ -334,8 +383,8 @@ def assign(plan, library, verify, root, vocab=None):
         r["groups"].add(e["group"])
     repetition = {k: {"events": v["events"], "groups": len(v["groups"])} for k, v in sorted(reuse.items())}
     asked = {a["id"] for a in actions if "variation" in a}
-    for e in events:  # one recording for several actions: ask the layers mixer for another take per action
-        if e["kind"] == "audio" and repetition[e["sound"]]["groups"] > 1 and e["id"] not in asked:
+    for e in events:  # one recording heard more than once: ask the layers mixer for another take each time
+        if e["kind"] == "audio" and repetition[e["sound"]]["events"] > 1 and e["id"] not in asked:
             e.update(variation=.3, vary_pitch=e["canonical"] not in TONAL)
     summary = dict(Counter(e["match"] for e in events), unmatched=len(missing), thinned=len(thinned),
                    distinct_sounds=len(reuse))
@@ -351,7 +400,8 @@ def coverage(library, vocab=None):
     rows = []
     for ident, entry in vocab["gestures"].items():
         related = sum(counts[r] for r in entry.get("related", []))
-        rows.append(dict(gesture=ident, family=entry["family"], recordings=counts[ident], related=related,
+        rows.append(dict(gesture=ident, family=entry["family"], literal=entry.get("literal", False),
+                         recordings=counts[ident], related=related,
                          synth=entry.get("synth", {}).get("kind"), aliases=entry.get("aliases", [])))
     extra = sorted(g for g in counts if g not in vocab["gestures"])
     return dict(gestures=rows, uncategorized={g: counts[g] for g in extra})

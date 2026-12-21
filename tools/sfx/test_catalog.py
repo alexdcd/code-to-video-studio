@@ -66,6 +66,24 @@ class Catalogo(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(catalogo.main(["check"]), 0)
 
+    def test_review_y_prune_tras_borrar_un_archivo(self):
+        self.assertEqual(self.add(), 0)
+        self.assertEqual(self.add("clic-duro"), 0)
+        page = self.root / "revision.html"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(catalogo.main(["review", "--out", str(page)]), 0)
+        self.assertIn("clic-duro", page.read_text(encoding="utf-8"))
+        item = next(i for i in catalogo.read_catalog(self.local)["sounds"] if i["id"] == "clic-duro")
+        (self.local / item["file"]).unlink()
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(catalogo.main(["prune"]), 0)
+        self.assertIn("clic-duro", out.getvalue())
+        self.assertEqual(len(catalogo.read_catalog(self.local)["sounds"]), 2)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(catalogo.main(["prune", "--apply"]), 0)
+            self.assertEqual(catalogo.main(["check"]), 0)
+        self.assertEqual([i["id"] for i in catalogo.read_catalog(self.local)["sounds"]], ["clic-suave"])
+
     def test_stage_no_toca_plan_existente(self):
         self.add()
         project = self.root / "proyecto"

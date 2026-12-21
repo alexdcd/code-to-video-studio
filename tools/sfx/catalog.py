@@ -84,6 +84,11 @@ def validate_metadata(item, base):
     for field in ("styles", "tags"):
         if not isinstance(item.get(field), list) or not all(isinstance(x, str) and x.strip() for x in item[field]):
             raise ValueError(f"{ident}: {field} debe ser lista de textos")
+    requires = item.get("requires", [])
+    if not isinstance(requires, list) or not all(isinstance(x, str) and x.strip() for x in requires):
+        raise ValueError(f"{ident}: requires debe ser lista de textos")
+    if "origin" in item and (not isinstance(item["origin"], str) or not SLUG.fullmatch(item["origin"])):
+        raise ValueError(f"{ident}: origin debe ser un slug")
     if not isinstance(item.get("description", ""), str):
         raise ValueError(f"{ident}: description debe ser texto")
     if not isinstance(item.get("license"), str) or item["license"] not in LICENSES:
@@ -224,6 +229,10 @@ def register(args):
         item["license_ref"] = args.license_ref.strip()
     if args.credit:
         item["credit"] = args.credit
+    if comma(args.requires):
+        item["requires"] = comma(args.requires)
+    if args.origin:
+        item["origin"] = args.origin
     validate_metadata(item, base)
     lock = base / ".catalogo.lock"
     try:
@@ -278,8 +287,10 @@ def list_sounds(args):
         if args.tag and args.tag not in item.get("tags", []):
             continue
         matches.append({"library": "kit" if base == BUNDLED else "personal", **item})
-    if args.json:
-        print(json.dumps(matches, ensure_ascii=False, indent=2))
+    if args.json:  # what a choice needs; provenance and hashes stay in the catalog
+        keep = ("library", "id", "name", "family", "gesture", "energy", "styles", "tags", "requires", "duration",
+                "license", "description")
+        print(json.dumps([{k: i[k] for k in keep if k in i} for i in matches], ensure_ascii=False, indent=1))
         return
     for item in matches:
         print(f"{item['id']:28} {item.get('family','?'):12} {item.get('energy','?'):8} "
@@ -363,10 +374,62 @@ def assign(args):
         raise ValueError("El archivo de salida ya existe")
     data = shared("sfx_assignment").run(args, sys.modules[__name__])
     text = json.dumps(data, ensure_ascii=False, indent=2)
-    if args.out:
-        with open(args.out, "x", encoding="utf-8") as out:
-            out.write(text + "\n")
-    print(text)
+    if not args.out:
+        print(text)
+        return
+    with open(args.out, "x", encoding="utf-8") as out:
+        out.write(text + "\n")
+    repeated = {k: v for k, v in data["repetition"].items() if v["events"] > 2}
+    print(json.dumps(dict(out=args.out, summary=data["summary"], unmatched=[m["id"] for m in data["unmatched"]],
+                          thinned=[t["id"] for t in data["thinned"]], nearby_peaks=len(data["nearby_peaks"]),
+                          repeated=repeated, staged=data["staged"], credits_to_publish=data["credits_to_publish"]),
+                     ensure_ascii=False))
+
+
+def review(args):
+    """Local listening page for the personal library, one section per canonical action."""
+    from html import escape
+    try:
+        selection = shared("sfx_assignment")
+        vocabulary = selection.load_vocabulary()
+        action = lambda item: selection.canonical(item.get("gesture", "-"), vocabulary) or item.get("gesture", "-")
+    except (ImportError, OSError):
+        action = lambda item: item.get("gesture", "-")
+    sections = {}
+    for ident, (base, item) in sorted(all_sounds().items()):
+        if base == PERSONAL:
+            sections.setdefault(action(item), []).append(item)
+    out = Path(args.out).expanduser() if args.out else PERSONAL / "revision.html"
+    rows = []
+    for name in sorted(sections):
+        rows.append(f"<h2 id='{escape(name)}'>{escape(name)} <small>{len(sections[name])}</small></h2>")
+        for item in sections[name]:
+            path = (PERSONAL / item["file"]).resolve()
+            rows.append(
+                f"<div><audio controls preload='none' src='{escape(path.as_uri())}'></audio>"
+                f"<b>{escape(item['id'])}</b> <span>{escape(item.get('energy', ''))} · "
+                f"{escape(', '.join(item.get('tags', [])))}{' · requiere ' + escape(', '.join(item['requires'])) if item.get('requires') else ''}"
+                f"</span><br><code>{escape(str(path))}</code> <i>{escape(item.get('source', ''))} · {escape(item['license'])}</i></div>")
+    index = " · ".join(f"<a href='#{escape(n)}'>{escape(n)}</a>" for n in sorted(sections))
+    out.write_text("<!DOCTYPE html><meta charset='utf-8'><title>Revisión de SFX</title><style>"
+                   "body{font:14px system-ui;margin:24px;max-width:1100px}div{margin:6px 0 10px}audio{height:28px;"
+                   "vertical-align:middle;margin-right:8px}code{color:#555;font-size:12px}i{color:#777;font-size:12px}"
+                   "h2{margin-top:28px;border-bottom:1px solid #ddd}small{color:#888}</style>"
+                   f"<h1>Biblioteca personal de SFX</h1><p>Borra el archivo que no te convenza y ejecuta "
+                   f"<code>pnpm run sfx:catalog prune --apply</code>.</p><p>{index}</p>" + "\n".join(rows), encoding="utf-8")
+    print(f"{sum(map(len, sections.values()))} sonidos en {len(sections)} acciones: {out}")
+
+
+def prune(args):
+    """Drop personal catalog entries whose recording was deleted; a dry run unless --apply."""
+    catalog = read_catalog(PERSONAL)
+    gone = [item for item in catalog["sounds"] if not (PERSONAL / item.get("file", "")).is_file()]
+    for item in gone:
+        print(f"{'Quitado' if args.apply else 'Sin archivo'}: {item.get('id')} ({item.get('file')})")
+    if args.apply and gone:
+        catalog["sounds"] = [item for item in catalog["sounds"] if item not in gone]
+        write_catalog(PERSONAL, catalog)
+    print(f"{len(gone)} entradas sin archivo" + ("" if args.apply or not gone else "; añade --apply para quitarlas"))
 
 
 def stage(args):
@@ -389,6 +452,8 @@ def main(argv=None):
     a.add_argument("--credit")
     a.add_argument("--license-ref", help="Enlace o contrato verificable para Pixabay/licensed")
     a.add_argument("--description", default="", help="Carácter sonoro, textura y momento apropiado")
+    a.add_argument("--requires", default="", help="Etiquetas o mood que debe mostrar la acción (reloj, terror…)")
+    a.add_argument("--origin", help="Grabación de la que sale esta toma, para rotar entre originales")
     a.set_defaults(func=register)
     l = sub.add_parser("list", help="Buscar por familia y estilo")
     l.add_argument("--family")
@@ -407,10 +472,16 @@ def main(argv=None):
     v = sub.add_parser("vocab", help="Acciones canónicas, alias y cobertura de la biblioteca")
     v.add_argument("--json", action="store_true", help="Lista estructurada para agentes")
     v.set_defaults(func=vocab)
+    r = sub.add_parser("review", help="Página local para escuchar la biblioteca personal por acción")
+    r.add_argument("--out", help="Ruta del HTML (por defecto revision.html junto al catálogo personal)")
+    r.set_defaults(func=review)
+    pr = sub.add_parser("prune", help="Quitar del catálogo personal los sonidos cuyo archivo se borró")
+    pr.add_argument("--apply", action="store_true", help="Escribir el catálogo; sin esto solo lista")
+    pr.set_defaults(func=prune)
     m = sub.add_parser("assign", help="Elegir efectos por acción, intensidad, estilo y tiempo")
     m.add_argument("actions", help="JSON del storyboard")
     m.add_argument("--project", help="Copiar solo las tomas elegidas y sus créditos a este proyecto")
-    m.add_argument("--out", help="Guardar el resultado en un JSON nuevo")
+    m.add_argument("--out", help="Guardar el resultado en un JSON nuevo y mostrar solo el resumen")
     m.set_defaults(func=assign)
     args = p.parse_args(argv)
     try:

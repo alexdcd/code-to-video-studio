@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Canonical visible actions for sfx assignment. Catalog gestures and storyboard labels resolve to these ids through aliases (accents, case and separators ignored). related lists acceptable substitutes in order; synth names a layer kind of a compatible mixer, calibrated as the level in dBFS of its strongest 10 ms block at gain 1, the peak position as a ratio of its duration and its sample peak.",
+  "about": "Canonical visible actions for sfx assignment. Catalog gestures and storyboard labels resolve to these ids through aliases (accents, case and separators ignored). related lists acceptable substitutes in order; synth names a layer kind of a compatible mixer, calibrated as the level in dBFS of its strongest 10 ms block at gain 1, the peak position as a ratio of its duration and its sample peak. literal marks actions whose recordings depict a specific object (keyboard, pencil, camera, paper, clock, money): they play only when that action is requested and never stand in for another action.",
   "gestures": {
     "aparecer": {
       "family": "ui", "align": "peak",
@@ -11,7 +11,7 @@
     "texto-aparece": {
       "family": "ui", "align": "peak",
       "aliases": ["aparecer-texto", "texto", "rotulo", "titulo", "titular", "subtitulo-entra", "palabra", "palabra-clave", "text-in", "title", "headline", "caption"],
-      "related": ["aparecer", "teclear", "desplazar"],
+      "related": ["aparecer", "desplazar"],
       "synth": {"kind": "pop", "level_db": -15.8, "peak_ratio": 0.08, "sample_peak": 0.35}
     },
     "desaparecer": {
@@ -23,19 +23,25 @@
     "pulsar": {
       "family": "ui", "align": "peak",
       "aliases": ["click", "clic", "clicar", "tocar", "boton", "pulsar-boton", "tap", "press", "seleccionar", "select", "toggle", "interruptor", "activar", "activar-interruptor", "cursor"],
-      "related": ["encajar", "teclear", "aparecer"],
+      "related": ["encajar", "aparecer"],
       "synth": {"kind": "tick", "level_db": -27.4, "peak_ratio": 0.11, "sample_peak": 0.16}
     },
     "teclear": {
-      "family": "keyboard", "align": "peak",
+      "family": "keyboard", "align": "peak", "literal": true,
       "aliases": ["escribir", "escritura", "tecla", "teclado", "pulsar-tecla", "type", "typing", "keystroke", "key-press", "terminal", "mecanografiar"],
       "related": ["pulsar"],
       "synth": {"kind": "tick", "level_db": -27.4, "peak_ratio": 0.11, "sample_peak": 0.16}
     },
     "contador": {
       "family": "ui", "align": "start",
-      "aliases": ["cifras", "numero", "numeros", "digitos", "contar", "cuenta", "counter", "count-up", "ticker", "marcador", "reloj", "segundero"],
-      "related": ["pulsar", "teclear"],
+      "aliases": ["cifras", "numero", "numeros", "digitos", "contar", "cuenta", "counter", "count-up", "ticker", "marcador"],
+      "related": ["pulsar"],
+      "synth": {"kind": "tick", "level_db": -27.4, "peak_ratio": 0.11, "sample_peak": 0.16}
+    },
+    "reloj": {
+      "family": "foley", "align": "peak", "literal": true,
+      "aliases": ["tictac", "tic-tac", "segundero", "cuenta-atras", "temporizador", "cronometro", "despertador", "clock", "ticking", "countdown", "timer"],
+      "related": [],
       "synth": {"kind": "tick", "level_db": -27.4, "peak_ratio": 0.11, "sample_peak": 0.16}
     },
     "cifra": {
@@ -43,6 +49,11 @@
       "aliases": ["dato", "dato-clave", "cifra-clave", "cifra-impacto", "estadistica", "porcentaje", "precio", "stat", "figure", "number-lands", "kpi"],
       "related": ["impacto", "aparecer", "exito"],
       "synth": {"kind": "impact", "level_db": -4.4, "peak_ratio": 0.023, "sample_peak": 0.88}
+    },
+    "dinero": {
+      "family": "foley", "align": "peak", "literal": true,
+      "aliases": ["caja-registradora", "ka-ching", "kaching", "monedas", "billetes", "pago", "money", "cash", "coins"],
+      "related": []
     },
     "grafico": {
       "family": "tech", "align": "start",
@@ -68,8 +79,18 @@
       "related": ["transicion", "desplazar"],
       "synth": {"kind": "whoosh", "duration": 1.1, "level_db": -14.0, "peak_ratio": 0.5, "sample_peak": 0.75}
     },
+    "girar": {
+      "family": "move", "align": "peak",
+      "aliases": ["rotar", "rotacion", "voltear", "dar-vueltas", "ruleta", "engranaje", "spin", "rotate"],
+      "related": ["desplazar", "transicion"]
+    },
+    "rebobinar": {
+      "family": "move", "align": "start",
+      "aliases": ["rebobinado", "retroceder", "volver-atras", "marcha-atras", "rewind", "reverse"],
+      "related": ["transicion", "glitch"]
+    },
     "foto": {
-      "family": "foley", "align": "peak",
+      "family": "foley", "align": "peak", "literal": true,
       "aliases": ["fotografia", "fotografiar", "obturador", "flash", "captura", "captura-de-pantalla", "pantallazo", "screenshot", "photo", "shutter", "snapshot"],
       "related": ["pulsar", "aparecer"]
     },
@@ -95,6 +116,11 @@
       "aliases": ["subida", "crescendo", "suspense", "anticipacion", "riser", "build", "build-up", "rise", "swell"],
       "related": ["grafico"],
       "synth": {"kind": "riser", "duration": 1.5, "level_db": -9.2, "peak_ratio": 0.99, "sample_peak": 1.3}
+    },
+    "latido": {
+      "family": "build", "align": "peak",
+      "aliases": ["corazon", "latir", "pulsaciones", "heartbeat", "heart"],
+      "related": ["sub", "tension"]
     },
     "giro": {
       "family": "hit", "align": "peak", "role": "hero",
@@ -127,29 +153,39 @@
     "datos": {
       "family": "tech", "align": "start",
       "aliases": ["procesar", "procesando", "escanear", "scan", "data", "ia-genera", "generar", "cargar", "loading", "computar"],
-      "related": ["glitch", "contador", "teclear"],
+      "related": ["glitch", "contador"],
       "synth": {"kind": "pulse", "level_db": -10.3, "peak_ratio": 0.07, "sample_peak": 0.7}
     },
     "pasar-pagina": {
-      "family": "paper", "align": "peak",
+      "family": "paper", "align": "peak", "literal": true,
       "aliases": ["pagina", "hoja", "page-turn", "flip", "libro"],
       "related": ["deslizar-papel"]
     },
     "deslizar-papel": {
-      "family": "paper", "align": "peak",
+      "family": "paper", "align": "peak", "literal": true,
       "aliases": ["papel", "documento", "recorte", "recorte-de-prensa", "tarjeta-papel", "paper", "paper-slide", "nota"],
       "related": ["pasar-pagina", "desplazar"]
     },
     "trazar": {
-      "family": "paper", "align": "start",
+      "family": "paper", "align": "start", "literal": true,
       "aliases": ["trazar-lapiz", "dibujar", "subrayar", "marcar", "rotulador", "lapiz", "garabato", "draw", "underline", "highlight", "marker"],
-      "related": ["deslizar-papel"]
+      "related": []
+    },
+    "rasgar": {
+      "family": "paper", "align": "start", "literal": true,
+      "aliases": ["romper-papel", "desgarrar", "arrancar", "tear", "rip"],
+      "related": []
     },
     "encajar": {
       "family": "foley", "align": "peak",
       "aliases": ["cerrar-broche", "encaje", "abrochar", "bloquear", "candado", "snap", "lock", "clip", "click-into-place"],
       "related": ["pulsar", "impacto"],
       "synth": {"kind": "tick", "level_db": -27.4, "peak_ratio": 0.11, "sample_peak": 0.16}
+    },
+    "rebotar": {
+      "family": "foley", "align": "peak",
+      "aliases": ["rebote", "bote", "botar", "bounce"],
+      "related": ["aparecer", "encajar"]
     },
     "materia": {
       "family": "texture", "align": "start",
@@ -159,7 +195,7 @@
     },
     "pulso": {
       "family": "tech", "align": "peak",
-      "aliases": ["laser", "rayo", "haz", "disparo", "beam", "zap", "foton"],
+      "aliases": ["laser", "rayo", "haz", "disparo", "beam", "zap", "foton", "rayos", "chispa", "chispazo", "electricidad", "descarga", "electric", "spark", "bolt"],
       "related": ["datos"],
       "synth": {"kind": "pulse", "level_db": -10.3, "peak_ratio": 0.07, "sample_peak": 0.7}
     },

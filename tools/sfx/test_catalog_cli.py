@@ -41,7 +41,9 @@ class PublicCatalogCLI(unittest.TestCase):
                 "--source", "https://example.test/click")
             rows = json.loads(run("list", "--gesture", "button", "--json").stdout)
             self.assertEqual([item["id"] for item in rows], ["click-soft"])
-            self.assertEqual(rows[0]["sha256"], hashlib.sha256(recording.read_bytes()).hexdigest())
+            stored = json.loads((Path(tmp) / ".code-to-video-studio/sfx/catalogo.json").read_text(encoding="utf-8"))
+            self.assertEqual(stored["sounds"][0]["sha256"], hashlib.sha256(recording.read_bytes()).hexdigest())
+            self.assertNotIn("sha256", rows[0])  # the search lists what a choice needs, not provenance
             run("check")
             staged = json.loads(run("stage", "--project", str(project), "click-soft").stdout)
             self.assertEqual(staged["pools"]["click"], ["assets/sfx/click-soft.wav"])
