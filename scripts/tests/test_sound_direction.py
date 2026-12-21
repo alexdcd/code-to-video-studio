@@ -132,6 +132,15 @@ class Selection(unittest.TestCase):
         self.assertIn('data-media-start="4.0"', "".join(self.run_plan(
             [dict(id="drop", gesture="impacto", time=6, lead=2)])["audio_tags"]))
 
+    def test_descriptive_tags_do_not_cross_actions(self):
+        self.sound("alarma", "error")
+        self.library["alarma"][1]["tags"] = ["grave"]
+        self.sound("caja", "impacto")
+        event = self.run_plan([dict(id="drop", gesture="sub", time=2)])["layers"]["events"][0]
+        self.assertEqual((event["sound"], event["match"]), ("caja", "related"))
+        tagged = self.run_plan([dict(id="g", gesture="grave", time=2)])["layers"]["events"][0]
+        self.assertEqual(tagged["match"], "tag")
+
     def test_start_aligned_recordings_skip_leading_silence(self):
         self.sound("tiza", "trazar", length=1, hit=.2)
         late = self.run_plan([dict(id="m", gesture="subrayar", time=2)])

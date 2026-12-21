@@ -80,7 +80,7 @@ def match(action, item, style, vocab=None):
         score, reason = 100, "gesture"
     elif gesture == vocab["alias"].get(own, own):
         score, reason = 95, "alias"
-    elif raw in tags or gesture in {vocab["alias"].get(t, t) for t in tags}:
+    elif raw in tags:  # literal only: descriptive tags such as "grave" must not pull a sound into another action
         score, reason = 70, "tag"
     elif action.get("allow_related", True) is not False and vocab["alias"].get(own, own) in related:
         score, reason = 55 - 4 * related.index(vocab["alias"].get(own, own)), "related"

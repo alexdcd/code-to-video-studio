@@ -68,6 +68,11 @@
       "related": ["transicion", "desplazar"],
       "synth": {"kind": "whoosh", "duration": 1.1, "level_db": -14.0, "peak_ratio": 0.5, "sample_peak": 0.75}
     },
+    "foto": {
+      "family": "foley", "align": "peak",
+      "aliases": ["fotografia", "fotografiar", "obturador", "flash", "captura", "captura-de-pantalla", "pantallazo", "screenshot", "photo", "shutter", "snapshot"],
+      "related": ["pulsar", "aparecer"]
+    },
     "revelar": {
       "family": "texture", "align": "peak",
       "aliases": ["revelacion", "descubrir", "desvelar", "hallazgo", "brillo", "destello", "reveal", "sparkle", "shimmer", "magia"],
