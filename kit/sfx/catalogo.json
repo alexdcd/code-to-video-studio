@@ -3,149 +3,172 @@
   "sounds": [
     {
       "id": "bambu-barrido",
-      "name": "Barrido de bambú",
-      "family": "transition",
-      "gesture": "barrer",
-      "energy": "medium",
+      "name": "Barrido rápido de bambú",
+      "family": "whoosh",
+      "gesture": "desplazar",
+      "energy": "high",
       "styles": [
         "all"
       ],
       "tags": [
+        "bambu",
         "aire",
-        "corto"
+        "corto",
+        "seco",
+        "fuerte",
+        "rapido"
       ],
       "file": "files/bambu-barrido.mp3",
       "duration": 0.496327,
       "sha256": "18bab6ab4fa3c399affe8bcc527cf37ce0392d6d2a9360fb02a0fc6cea2bd398",
       "license": "cc0",
       "source": "https://freesound.org/people/qubodup/sounds/60007/ · MP3 HQ: https://cdn.freesound.org/previews/60/60007_71257-hq.mp3",
-      "description": "Soplo estéreo con cresta muy temprana y caída progresiva. Para barridos bruscos.",
+      "description": "Barrido seco y muy contundente de tipo bambú, con ataque inmediato y fuerte en 0,06 s y caída rápida (0,45 s); sirve para deslizamientos enérgicos, entradas con látigo o cortes secos.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "qubodup"
     },
     {
       "id": "broche-metal",
-      "name": "Broche metálico de botella",
-      "family": "object",
-      "gesture": "cerrar-broche",
-      "energy": "low",
+      "name": "Chasquido de broche metálico",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
         "metal",
-        "mecanico"
+        "broche",
+        "seco",
+        "corto",
+        "agudo"
       ],
       "file": "files/broche-metal.mp3",
       "duration": 0.235102,
       "sha256": "c12f013c225e45c1de2b2a8789e239fed4ae454591343f37c994d32739a4912f",
       "license": "cc0",
       "source": "https://freesound.org/people/_sinny_/sounds/822397/ · MP3 HQ: https://cdn.freesound.org/previews/822/822397_14007850-hq.mp3",
-      "description": "Dos contactos próximos, el segundo más brillante. Para un cierre o encaje.",
+      "description": "Chasquido metalico seco y firme de broche o cierre que encaja; funciona cuando piezas, tarjetas, pestañas o cierres se acoplan en su sitio en pantalla.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "_sinny_"
     },
     {
       "id": "caja-carton",
-      "name": "Caída de caja de cartón",
-      "family": "impact",
-      "gesture": "aterrizar",
-      "energy": "high",
+      "name": "Manipulación y golpes de caja de cartón",
+      "family": "foley",
+      "gesture": "materia",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
         "carton",
-        "golpe"
+        "caja",
+        "hueco",
+        "seco",
+        "roce",
+        "largo"
       ],
       "file": "files/caja-carton.mp3",
       "duration": 12.773878,
       "sha256": "0c60b4636e8b5e3a9ae50557d8bbc65a6dcd75a11962b828078bca649a9460e8",
       "license": "cc0",
       "source": "https://freesound.org/people/j1987/sounds/95561/ · MP3 HQ: https://cdn.freesound.org/previews/95/95561_367313-hq.mp3",
-      "description": "Serie de caídas huecas con rebote. El primer golpe permite un recorte corto.",
+      "description": "Secuencia foley continua y larga (12,7 s) de golpes huecos, arrastres y manipulación de una caja de cartón seca; útil para escenas de paquetería o unboxing (o para recortar un golpe suelto), no como impacto único.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "credit": "j1987"
+      "credit": "j1987",
+      "requires": [
+        "caja",
+        "carton"
+      ]
     },
     {
       "id": "interruptor-linterna",
-      "name": "Interruptor de linterna",
-      "family": "object",
-      "gesture": "activar-interruptor",
+      "name": "Clic de interruptor plástico suave",
+      "family": "click",
+      "gesture": "pulsar",
       "energy": "low",
       "styles": [
         "all"
       ],
       "tags": [
+        "plastico",
+        "interruptor",
         "mecanico",
-        "corto"
+        "seco",
+        "suave"
       ],
       "file": "files/interruptor-linterna.mp3",
       "duration": 0.20898,
       "sha256": "885c3c37b45a08e365c6a1d0dd0e303cc999eb6d1d58c2f9b6c0b84e9021a650",
       "license": "cc0",
       "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/457463/ · MP3 HQ: https://cdn.freesound.org/previews/457/457463_4921277-hq.mp3",
-      "description": "Clic pequeño con algo de recorrido antes del disparo. Para una activación discreta.",
+      "description": "Clic mecanico discreto de interruptor plastico con leve roce previo; sirve para accionar conmutadores, pestañas de activacion o botones fisicos sutiles.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Rudmer_Rotteveel"
     },
     {
       "id": "lapiz-grafito",
-      "name": "Grafito sobre papel",
+      "name": "Lápiz de grafito dibujando trazos",
       "family": "paper",
-      "gesture": "trazar-lapiz",
-      "energy": "low",
+      "gesture": "trazar",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "lapiz",
         "grafito",
-        "fibra"
+        "papel",
+        "trazo",
+        "seco",
+        "cercano"
       ],
       "file": "files/lapiz-grafito.mp3",
       "duration": 3.792,
       "sha256": "792fcd14894e5fdc424516a2aeb869755947be49c2ae6268216bbdfb39d5c1f0",
       "license": "cc0",
       "source": "https://freesound.org/people/Joao_Janz/sounds/485310/ · MP3 HQ: https://cdn.freesound.org/previews/485/485310_9961300-hq.mp3",
-      "description": "Secuencia de trazos de grafito con varios ataques aislables y sin golpe grave.",
+      "description": "Cuatro trazos cercanos, secos y muy presentes de lápiz de grafito raspando papel texturizado con pausas cortas entre ellos (grabado con nivel alto); perfecto para animaciones de boceto, escritura o dibujo a mano.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Joao_Janz",
       "requires": [
         "lapiz",
-        "grafito",
-        "dibujar",
-        "boceto",
-        "garabato",
-        "a-mano",
-        "cuaderno",
-        "escribir-a-mano"
+        "dibujar"
       ]
     },
     {
       "id": "madera-nudillo",
-      "name": "Nudillo contra madera",
-      "family": "impact",
-      "gesture": "golpear",
+      "name": "Golpe de nudillo en madera",
+      "family": "foley",
+      "gesture": "materia",
       "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
         "madera",
-        "grave"
+        "hueco",
+        "seco",
+        "corto",
+        "nudillo",
+        "golpe"
       ],
       "file": "files/madera-nudillo.mp3",
       "duration": 0.966531,
       "sha256": "e1635813031d126a04d8db80ab8bf95c61299e4891241695aada36d8508910d9",
       "license": "cc0",
       "source": "https://freesound.org/people/Mrguff/sounds/369710/ · MP3 HQ: https://cdn.freesound.org/previews/369/369710_2855293-hq.mp3",
-      "description": "Golpe con cuerpo medio-grave, ataque duro y cola de sala.",
+      "description": "Golpe único, seco y muy nítido de nudillo sobre madera hueca con decaimiento rápido; encaja al llamar a una puerta, tocar una mesa o señalar una superficie de madera en pantalla.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "credit": "Mrguff"
+      "credit": "Mrguff",
+      "requires": [
+        "madera"
+      ]
     },
     {
       "id": "papel-desliza",
-      "name": "Hoja sobre escritorio",
+      "name": "Deslizar papel muy tenue",
       "family": "paper",
       "gesture": "deslizar-papel",
       "energy": "low",
@@ -153,298 +176,489 @@
         "all"
       ],
       "tags": [
+        "papel",
+        "suave",
         "roce",
-        "mono"
+        "aire",
+        "debil"
       ],
       "file": "files/papel-desliza.mp3",
       "duration": 1.416,
       "sha256": "94c04ad5d473b6bec30a7ac55c309b9f1c3612fbb7c275f410496c9d1b910fce",
       "license": "cc0",
       "source": "https://freesound.org/people/semccab/sounds/154403/ · MP3 HQ: https://cdn.freesound.org/previews/154/154403_2592496-hq.mp3",
-      "description": "Roce bajo e irregular sin golpe final. Para una pieza de papel que se desplaza.",
+      "description": "Fricción muy tenue, plana y casi siseante de papel (-40.6 dB RMS, -34.5 dB pico); resulta demasiado débil y poco definida frente a otras tomas de papel.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "credit": "semccab"
+      "credit": "semccab",
+      "requires": [
+        "papel"
+      ]
     },
     {
       "id": "papel-pagina",
-      "name": "Vuelta de página",
+      "name": "Pasar una página limpia",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "fibra",
-        "editorial"
+        "papel",
+        "pagina",
+        "corto",
+        "seco",
+        "suave"
       ],
       "file": "files/papel-pagina.mp3",
       "duration": 0.984,
       "sha256": "0bd44c4d21141587dafce18ddb285ff58ce14403952329f0e1401e0a6b80bec5",
       "license": "cc0",
       "source": "https://freesound.org/people/HenKonen/sounds/757221/ · MP3 HQ: https://cdn.freesound.org/previews/757/757221_10938187-hq.mp3",
-      "description": "Crujido inicial con un segundo roce tenue. Para revelar una hoja o cambiar de superficie.",
+      "description": "Vuelta limpia y breve de una sola página con ataque rápido al principio y caída suave; encaja al pasar una hoja de libro, cuaderno o documento.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "credit": "HenKonen"
+      "credit": "HenKonen",
+      "requires": [
+        "pagina",
+        "papel"
+      ]
     },
     {
       "id": "pop-labios",
-      "name": "Pop de labios",
-      "family": "appearance",
+      "name": "Pop orgánico de labios",
+      "family": "pop",
       "gesture": "aparecer",
       "energy": "medium",
       "styles": [
-        "cuaderno-vibrante"
+        "all"
       ],
       "tags": [
-        "redondo",
-        "seco"
+        "labios",
+        "boca",
+        "organico",
+        "hueco",
+        "corto"
       ],
       "file": "files/pop-labios.mp3",
       "duration": 0.679184,
       "sha256": "f710da77f4fcafb1dafb16b677b108469ee4127f03198738c3c0d3f39608aec7",
       "license": "cc0",
       "source": "https://freesound.org/people/deraj/sounds/202230/ · MP3 HQ: https://cdn.freesound.org/previews/202/202230_3725006-hq.mp3",
-      "description": "Ataque redondo y corto. Para un elemento que aparece o aterriza con rebote.",
+      "description": "Pop organico de labios calido y percusivo con breve eco natural; apropiado para apariciones cercanas de anotaciones, iconos, pegatinas o bocadillos de dialogo.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "deraj"
     },
     {
       "id": "tecla-suave",
-      "name": "Pulsación de teclado mecánico",
+      "name": "Pulsación suave de tecla",
       "family": "keyboard",
-      "gesture": "pulsar-tecla",
+      "gesture": "teclear",
       "energy": "low",
       "styles": [
         "all"
       ],
       "tags": [
-        "mecanico",
-        "teclado"
+        "teclado",
+        "plastico",
+        "suave",
+        "hueco",
+        "corto"
       ],
       "file": "files/tecla-suave.mp3",
       "duration": 0.626939,
       "sha256": "a347dc90986db8b8ee90fc01b0657501b3f549e04545c1743bf1a0623e7d279e",
       "license": "cc0",
       "source": "https://freesound.org/people/bigmonmulgrew/sounds/378083/ · MP3 HQ: https://cdn.freesound.org/previews/378/378083_6260145-hq.mp3",
-      "description": "Una tecla con ataque mate y ambiente de fondo leve. Para escritura puntual.",
+      "description": "Pulsación muy suave de tecla plástica (-35,7 dB RMS) con ruido de sala/siseo constante en -58 dBFS (apenas 38 dB bajo el pico) que aflora al normalizar y colas sin recortar.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "credit": "bigmonmulgrew"
+      "credit": "bigmonmulgrew",
+      "requires": [
+        "teclado"
+      ]
     },
     {
       "id": "vara-corta",
-      "name": "Vara fina en el aire",
-      "family": "movement",
-      "gesture": "desplazar-rapido",
+      "name": "Barrido corto de vara con cuerpo",
+      "family": "whoosh",
+      "gesture": "desplazar",
       "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
         "aire",
-        "corto"
+        "corto",
+        "seco",
+        "grave",
+        "rapido"
       ],
       "file": "files/vara-corta.mp3",
       "duration": 0.6,
       "sha256": "5dc0966b3f689fde08955ab18a3b8dc636cc3db96d105e90b427af54184c3016",
       "license": "cc0",
       "source": "https://freesound.org/people/Dalesome/sounds/352719/ · MP3 HQ: https://cdn.freesound.org/previews/352/352719_6513636-hq.mp3",
-      "description": "Siseo con ataque centrado y estrecho. Para un salto o un desplazamiento rápido.",
+      "description": "Barrido limpio y con cuerpo de vara corta (0,56 s), con cresta en 0,14 s y caída natural; ideal para desplazar bloques, tarjetas o gráficos grandes con firmeza.",
       "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
       "credit": "Dalesome"
     },
     {
       "id": "paginas-libro-1",
-      "name": "Páginas de libro 1",
+      "name": "Pasar página de libro suave",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "suave",
+        "aire"
       ],
       "file": "files/paginas-libro-1.mp3",
       "duration": 2.28,
       "sha256": "679d4fe3742f7d8c6fd0a71e8d183ac1d19dbf9a95cf932a8afdda06925eeec9",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (1).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso único de página tras un breve silencio inicial (0,46 s), con roce aireado y suave y asentamiento limpio con cola de sala corta; ideal para el giro tranquilo de la hoja de un libro, revista o cuaderno.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro"
     },
     {
       "id": "paginas-libro-2",
-      "name": "Páginas de libro 2",
+      "name": "Pasar página de libro nítida",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "seco",
+        "nitido"
       ],
       "file": "files/paginas-libro-2.mp3",
       "duration": 2.4,
       "sha256": "15da83466316f22696232ba3eba36dff22034e9435579455ca516b267dab0289",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (2).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Giro individual de página con ligero arrastre inicial de dedos, volteo amplio y golpe seco bien definido al caer (0,85 s); útil para marcar con claridad un cambio de página en pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro"
     },
     {
       "id": "paginas-libro-3",
-      "name": "Páginas de libro 3",
+      "name": "Pasar página de libro directa",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "corto",
+        "rapido",
+        "seco"
       ],
       "file": "files/paginas-libro-3.mp3",
       "duration": 2.016,
       "sha256": "4a5772c6a65172a2c9e07c353f0c2604ec5c61fe8506d7604569c56de18dac7b",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (3).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso directo y compacto que arranca desde el primer instante (0,0 s) con un volteo firme (0,35 s) y asentamiento breve; perfecto para sincronizar exactamente con un cambio rápido de página o lámina.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro"
     },
     {
       "id": "paginas-libro-4",
-      "name": "Páginas de libro 4",
+      "name": "Pasar página de libro amplia",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "aire",
+        "largo",
+        "suave"
       ],
       "file": "files/paginas-libro-4.mp3",
       "duration": 2.64,
       "sha256": "f48938c65affa3819e5c09c823e6f51e14267a5972af57e027d1f1461574d21a",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (4).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Volteo algo más amplio y pausado de hoja de peso medio, con ataque firme (0,43 s) y arrastre suave al aplanarse que deja una cola natural; encaja al mostrar una página doblándose o abriéndose en plano medio.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro"
     },
     {
       "id": "paginas-libro-5",
-      "name": "Páginas de libro 5",
+      "name": "Pasar página cercana doble y enérgica",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "high",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "crujiente",
+        "cercano",
+        "doble"
       ],
       "file": "files/paginas-libro-5.mp3",
       "duration": 1.992,
       "sha256": "4b6381958b20b3f426a2fc101b176e21e98e32371445b3ff317bc8e379009bce",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (5).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Toma muy cercana, seca y crujiente de papel grueso en dos tiempos: arrastre/volteo enérgico inicial (0,59 s) y chasquido fuerte al posarse la hoja (1,13 s); ideal para primeros planos intensos de alguien pasando página con prisa o énfasis.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro-cerca"
     },
     {
       "id": "paginas-libro-6",
-      "name": "Páginas de libro 6",
+      "name": "Pasar página cercana seca y corta",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "high",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "crujiente",
+        "cercano",
+        "corto"
       ],
       "file": "files/paginas-libro-6.mp3",
       "duration": 1.2,
       "sha256": "d5cbcd9787848432fd1e0e75126ebb3c20ef3cf8d39fd008cebc503cbd3d4de1",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (6).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Volteo muy breve (1,16 s), cercano, seco y potente de hoja rígida que culmina en un golpe crujiente al final (1,02 s) con corte muy ajustado tras el remate; sirve para planos detalle rápidos o cortes dinámicos de página.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro-cerca"
     },
     {
       "id": "paginas-libro-7",
-      "name": "Páginas de libro 7",
+      "name": "Pasar página cercana rápida y crujiente",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "high",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "libro",
-        "pagina"
+        "pagina",
+        "crujiente",
+        "cercano",
+        "rapido"
       ],
       "file": "files/paginas-libro-7.mp3",
       "duration": 1.368,
       "sha256": "f053c4242a9711fc296fbcf987696bb5e727e438d8bd6799178992f8142699b7",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Book Pages (7).wav»",
-      "description": "Página de libro que pasa.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Giro rápido, seco y con mucha presencia cercana (1,34 s) que rompe a mitad del clip (0,69 s) con timbre crujiente de papel grueso y se asienta enseguida; encaja en cambios de página protagonistas y primeros planos.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-paginas-libro-cerca"
     },
     {
       "id": "hojear-1",
-      "name": "Hojear 1",
+      "name": "Hojear libro rápido (toma media)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "medium",
+      "energy": "low",
       "styles": [
         "all"
       ],
       "tags": [
-        "hojear",
-        "varias"
+        "papel",
+        "libro",
+        "paginas",
+        "rafaga",
+        "suave",
+        "medio"
       ],
       "file": "files/hojear-1.mp3",
       "duration": 2.742857,
       "sha256": "2aec50da2ac88dd15637d16ddd5f3617269d55b65fe8f6f3663195ea24de4e03",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Flipping Long (1).wav»",
-      "description": "Varias páginas seguidas.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Ráfaga continua y suave de unas decenas de hojas finas pasando rápido con el pulgar (duración media, 2,7 s) que remata con un chasquido ligero al soltar el canto; ideal al mostrar unas manos hojeando un libro bajo la voz.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "libro"
+      ],
+      "origin": "kit-hojear"
     },
     {
       "id": "hojear-2",
-      "name": "Hojear 2",
+      "name": "Hojear libro breve y ágil",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "medium",
+      "energy": "low",
       "styles": [
         "all"
       ],
       "tags": [
-        "hojear",
-        "varias"
+        "papel",
+        "libro",
+        "paginas",
+        "rafaga",
+        "corto",
+        "suave"
       ],
       "file": "files/hojear-2.mp3",
       "duration": 2.011429,
       "sha256": "8f85cc514770fa378ac7d88699a5ee4aa06e890931904ddc29814467120b42b6",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Flipping Long (2).wav»",
-      "description": "Varias páginas seguidas.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Pasada rápida, compacta y delicada de páginas finas (2 s) con leve aceleración y remate limpio al final; encaja al ojear brevemente un libro o catálogo buscando un capítulo.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "libro"
+      ],
+      "origin": "kit-hojear"
     },
     {
       "id": "hojear-3",
-      "name": "Hojear 3",
+      "name": "Hojear libro largo y sostenido",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "papel",
+        "libro",
+        "paginas",
+        "rafaga",
+        "largo",
+        "suave"
+      ],
+      "file": "files/hojear-3.mp3",
+      "duration": 4.806531,
+      "sha256": "4a565eb44f6de09660d817e8b1ce10aec3e7b7bc5c4e01dd2ef7142ffb8f2ba8",
+      "license": "cc0",
+      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Flipping Long (3).wav»",
+      "description": "Hojear sostenido y suave de casi 5 s recorriendo páginas finas con pequeñas variaciones de ritmo y un pico intermedio (1,21 s) antes de la ráfaga final más llena (4,38 s); sirve cuando la imagen permanece varios segundos recorriendo un libro grueso.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "libro"
+      ],
+      "origin": "kit-hojear"
+    },
+    {
+      "id": "pasar-pagina-1",
+      "name": "Pasar página 1 (suave y tardía)",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "papel",
+        "pagina",
+        "libro",
+        "suave",
+        "seco",
+        "corto"
+      ],
+      "file": "files/pasar-pagina-1.mp3",
+      "duration": 0.940408,
+      "sha256": "5660b619e5a05eac8a1788f3650afb1f043efcb820d8f4788f2375786442a370",
+      "license": "cc0",
+      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (1).wav»",
+      "description": "Paso suave y seco de una sola hoja fina con un pequeño arrastre inicial y remate ligero hacia el final; ideal para transiciones discretas de páginas o láminas de papel.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
+    },
+    {
+      "id": "pasar-pagina-2",
+      "name": "Pasar página 2 (lenta con golpe seco final)",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "papel",
+        "pagina",
+        "libro",
+        "suave",
+        "seco",
+        "lento"
+      ],
+      "file": "files/pasar-pagina-2.mp3",
+      "duration": 1.201633,
+      "sha256": "53c361467d3524ed483eafe31a351db9032c5c6e4870dd64539094e7c6c641fd",
+      "license": "cc0",
+      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (2).wav»",
+      "description": "Hoja de libro que se levanta despacio con roce suave y cae con un chasquido seco y nítido en el tramo final; adecuada para cambios pausados de página o documento.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
+    },
+    {
+      "id": "pasar-pagina-3",
+      "name": "Pasar página 3 (rápida y fluida)",
       "family": "paper",
       "gesture": "pasar-pagina",
       "energy": "medium",
@@ -452,140 +666,119 @@
         "all"
       ],
       "tags": [
-        "hojear",
-        "varias"
-      ],
-      "file": "files/hojear-3.mp3",
-      "duration": 4.806531,
-      "sha256": "4a565eb44f6de09660d817e8b1ce10aec3e7b7bc5c4e01dd2ef7142ffb8f2ba8",
-      "license": "cc0",
-      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Flipping Long (3).wav»",
-      "description": "Varias páginas seguidas.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
-    },
-    {
-      "id": "pasar-pagina-1",
-      "name": "Pasar página 1",
-      "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
-      "styles": [
-        "all"
-      ],
-      "tags": [
-        "pagina"
-      ],
-      "file": "files/pasar-pagina-1.mp3",
-      "duration": 0.940408,
-      "sha256": "5660b619e5a05eac8a1788f3650afb1f043efcb820d8f4788f2375786442a370",
-      "license": "cc0",
-      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (1).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
-    },
-    {
-      "id": "pasar-pagina-2",
-      "name": "Pasar página 2",
-      "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
-      "styles": [
-        "all"
-      ],
-      "tags": [
-        "pagina"
-      ],
-      "file": "files/pasar-pagina-2.mp3",
-      "duration": 1.201633,
-      "sha256": "53c361467d3524ed483eafe31a351db9032c5c6e4870dd64539094e7c6c641fd",
-      "license": "cc0",
-      "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (2).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
-    },
-    {
-      "id": "pasar-pagina-3",
-      "name": "Pasar página 3",
-      "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
-      "styles": [
-        "all"
-      ],
-      "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "corto",
+        "rapido",
+        "seco",
+        "aire"
       ],
       "file": "files/pasar-pagina-3.mp3",
       "duration": 0.731429,
       "sha256": "574ac8b9ae1467bc5b611f20e0dda0b97e862148f46f32a52927be9d9eaed46c",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (3).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Vuelta rápida y compacta de una sola hoja con un barrido de aire limpio y definido hacia el final; funciona muy bien para cambios ágiles de tarjeta, folio o página.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-4",
-      "name": "Pasar página 4",
+      "name": "Pasar página 4 (natural y equilibrada)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "libro",
+        "suave",
+        "seco",
+        "medio"
       ],
       "file": "files/pasar-pagina-4.mp3",
       "duration": 1.17551,
       "sha256": "b0038f02376ad2800a78f9ddcf191453ea486bb2b64402f1598cd474f294cb98",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (4).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso natural y continuo de una página de libro con roce progresivo, pliegue claro en el centro y asentamiento suave; muy versátil para cambios de capítulo o lámina.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-5",
-      "name": "Pasar página 5",
+      "name": "Pasar página 5 (ataque temprano y cola suave)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "crujiente",
+        "seco",
+        "corto",
+        "roce"
       ],
       "file": "files/pasar-pagina-5.mp3",
       "duration": 1.17551,
       "sha256": "7446db2149fab717784dc9518894f4bc835a17de87c71be9bba210350e2260c4",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (5).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Vuelta de página con un chasquido crujiente muy temprano y una cola de roce suave al asentarse; útil cuando la hoja arranca de golpe y luego frena sobre el papel.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-6",
-      "name": "Pasar página 6",
+      "name": "Pasar página 6 (crujiente y marcada)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "crujiente",
+        "agudo",
+        "seco",
+        "fuerte"
       ],
       "file": "files/pasar-pagina-6.mp3",
       "duration": 1.018776,
       "sha256": "40d3c4a97d9d6588fdfff1b023b0042cdb86315807963993ee2900eaa81d32ff",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (6).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso enérgico y brillante de una hoja algo más rígida, con roce inicial marcado y un golpe seco y agudo al voltearse; ideal para transiciones de revista, cuaderno o informe que destacan en pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-7",
-      "name": "Pasar página 7",
+      "name": "Pasar página 7 (larga y deslizante)",
       "family": "paper",
       "gesture": "pasar-pagina",
       "energy": "low",
@@ -593,59 +786,88 @@
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "libro",
+        "suave",
+        "largo",
+        "aire"
       ],
       "file": "files/pasar-pagina-7.mp3",
       "duration": 1.306122,
       "sha256": "f9568b70ddf3dc9bf74135cad262bf7a1cce190874cef11dd587fa5ded8d9e0e",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (7).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso largo y delicado de página que comienza casi de inmediato con un roce sedoso, alcanza su pliegue suave en el centro y decae despacio; idóneo para animaciones lentas de libro o dossier.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-8",
-      "name": "Pasar página 8",
+      "name": "Pasar página 8 (corta y nítida)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "corto",
+        "seco",
+        "crujiente",
+        "rapido"
       ],
       "file": "files/pasar-pagina-8.mp3",
       "duration": 0.757551,
       "sha256": "628b3893eac1e497c1b27d3b0dd415eedb1319d8a144a4d6713f8dc1b441a998",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (8).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Vuelta corta y directa de hoja con arranque rápido y un cierre seco y nítido al doblar; perfecta como alternativa ágil para pasar pantallas de cuaderno o folios en sucesión.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-9",
-      "name": "Pasar página 9",
+      "name": "Pasar página 9 (compacta y equilibrada)",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "libro",
+        "seco",
+        "corto"
       ],
       "file": "files/pasar-pagina-9.mp3",
       "duration": 0.862041,
       "sha256": "1a5f04f8b01a9a25c40aaa0d75715af524f1b1714129aba9b6657a28df5904e0",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (9).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso compacto y limpio de una sola hoja con un arco uniforme de fricción y remate definido sin estridencias; encaja bien en cambios rápidos y claros de páginas o notas.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pasar-pagina-10",
-      "name": "Pasar página 10",
+      "name": "Pasar página 10 (muy lenta y manipulada)",
       "family": "paper",
       "gesture": "pasar-pagina",
       "energy": "low",
@@ -653,208 +875,296 @@
         "all"
       ],
       "tags": [
-        "pagina"
+        "papel",
+        "pagina",
+        "libro",
+        "largo",
+        "lento",
+        "roce"
       ],
       "file": "files/pasar-pagina-10.mp3",
       "duration": 1.880816,
       "sha256": "8f3e4b350e7394c0211a32ac3a06c6fe538a1506b3a4cfcaffd94390f2efec50",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Page Turning  (10).wav»",
-      "description": "Pasar una página.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Manipulación prolongada y pausada de una página con roce continuo, ligero titubeo al despegar la esquina y vuelta final nítida casi al cierre; idónea para una animación lenta de pasar folio o abrir un capítulo.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pasar-pagina"
     },
     {
       "id": "pagina-transicion-1",
-      "name": "Página de transición 1",
+      "name": "Paso de página firme con roce previo",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "seco",
+        "nitido",
+        "doble-fase",
+        "corto"
       ],
       "file": "files/pagina-transicion-1.mp3",
       "duration": 1.44,
       "sha256": "32892ea5e52595ca202168a5eb27873ef671f6c61de49d339e0a8b5015d0c745",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (1).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso de página seco y definido que arranca con un roce breve y culmina en un giro firme y nítido de papel hacia los 0.83 s; encaja con el cambio de lámina o página de un cuaderno o dossier en pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-2",
-      "name": "Página de transición 2",
+      "name": "Paso de página rápido y limpio",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "rapido",
+        "seco",
+        "corto",
+        "aire"
       ],
       "file": "files/pagina-transicion-2.mp3",
       "duration": 1.44,
       "sha256": "ef82664bfedeb2a7b000e1445f04f97f75023aac156f86855aa50179689fc83a",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (2).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Giro único, ágil y limpio de página que despega enseguida y culmina de forma seca y precisa a los 0.40 s; perfecto para pasar la hoja de un libro o cuaderno a ritmo normal.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-3",
-      "name": "Página de transición 3",
+      "name": "Barrido corto e inmediato de papel",
       "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
+      "gesture": "deslizar-papel",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina",
-        "transicion"
+        "papel",
+        "hoja",
+        "corto",
+        "rapido",
+        "seco",
+        "fino"
       ],
       "file": "files/pagina-transicion-3.mp3",
       "duration": 1.44,
       "sha256": "b493eb310b8bfc0a9c1406d542e31491538532dcf507d77a9838a2794ae05f9a",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (3).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Impulso inmediato y muy corto de hoja fina que culmina ya a los 0.17 s con un roce seco y se apaga enseguida; sirve para retirar o lanzar una hoja suelta rápidamente fuera de plano.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-4",
-      "name": "Página de transición 4",
+      "name": "Deslizamiento de papel con cola suave",
       "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
+      "gesture": "deslizar-papel",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina",
-        "transicion"
+        "papel",
+        "hoja",
+        "deslizar",
+        "aire",
+        "cola-larga",
+        "seco"
       ],
       "file": "files/pagina-transicion-4.mp3",
       "duration": 1.704,
       "sha256": "6e0f2af4280ad53a61a2b4bc583c2a7d46fefe78b53ea80548e3d910c57351ca",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (4).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Deslizamiento rápido inicial que alcanza el pico hacia los 0.20 s y deja una cola suave y prolongada de asentamiento del papel; adecuado para dejar caer o acomodar una hoja o documento en el encuadre.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-5",
-      "name": "Página de transición 5",
+      "name": "Paso de página fluido y aireado",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "aire",
+        "suave",
+        "seco",
+        "corto"
       ],
       "file": "files/pagina-transicion-5.mp3",
       "duration": 1.44,
       "sha256": "1d0f65003099e744236ca972b42b00a7cb55e8e2afad621e16e8b8cc68d444f1",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (5).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Vuelta de página fluida y aireada, de arranque suave y cresta clara hacia los 0.62 s; funciona muy bien en transiciones naturales entre páginas de cuaderno o presentación en papel.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-6",
-      "name": "Página de transición 6",
+      "name": "Paso de página en dos fases con arruga",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "arruga",
+        "roce",
+        "doble-fase",
+        "seco"
       ],
       "file": "files/pagina-transicion-6.mp3",
       "duration": 1.44,
       "sha256": "8f39ee5a92ee67e2231c455fef64ec67ea940c24402e932472add40b52ade66f",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (6).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Volteo en dos tiempos: un toque/arruga breve al separar la hoja (0.24 s) seguido de un barrido continuo que culmina a los 0.95 s al apoyar la página; adecuado para pasar páginas con gesto pausado.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-7",
-      "name": "Página de transición 7",
+      "name": "Roce muy suave de hoja fina",
       "family": "paper",
-      "gesture": "pasar-pagina",
+      "gesture": "deslizar-papel",
       "energy": "low",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina",
-        "transicion"
+        "papel",
+        "hoja",
+        "suave",
+        "delicado",
+        "fino",
+        "aire"
       ],
       "file": "files/pagina-transicion-7.mp3",
       "duration": 1.44,
       "sha256": "51cf2414999fc673f148b6a11caa67c29fc08364cb0cab6a29df96d66076f785",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (7).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "La toma más delicada y silenciosa de la serie: un roce fino y suave de hoja delgada que alcanza su punto más audible a los 0.57 s; perfecta para deslizar papel discretamente bajo la voz en off.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-8",
-      "name": "Página de transición 8",
+      "name": "Paso de página largo de hoja grande",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "largo",
+        "lento",
+        "grueso",
+        "roce"
       ],
       "file": "files/pagina-transicion-8.mp3",
       "duration": 2.04,
       "sha256": "cc8c98c81b727851bbb765e14008f2d6b1ac8f6fc3c1974d3764f562b7e9ec66",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (8).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Paso de página largo y amplio con manejo previo del papel y un barrido lento de hoja grande o gruesa que culmina hacia los 1.24 s; ideal para periódicos, mapas o planos desplegados en pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-9",
-      "name": "Página de transición 9",
+      "name": "Paso de página corto y suave",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "suave",
+        "corto",
+        "aire",
+        "seco"
       ],
       "file": "files/pagina-transicion-9.mp3",
       "duration": 1.44,
       "sha256": "335323bbfdcec5036a2b93030defd527c448c13058a9eed000b81b21a83f7938",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (9).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Giro rápido de ataque algo más suave y aireado que culmina a los 0.46 s con decaimiento limpio; buena alternativa discreta para encadenar varios pasos de página seguidos sin fatigar.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-10",
-      "name": "Página de transición 10",
+      "name": "Paso de página lento y suave",
       "family": "paper",
       "gesture": "pasar-pagina",
       "energy": "low",
@@ -862,121 +1172,173 @@
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "largo",
+        "lento",
+        "suave",
+        "arruga"
       ],
       "file": "files/pagina-transicion-10.mp3",
       "duration": 2.136,
       "sha256": "644f6c7bc9e78204f0c52dc3eb898ce6babc25cb79b63f539f81f9ea816f5e28",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (10).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Manipulación pausada de papel con una ligera arruga al levantar la hoja (0.77 s) y un barrido lento y suave que se asienta hacia los 1.42 s; ideal para transiciones tranquilas de documentos o libros bajo narración.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-11",
-      "name": "Página de transición 11",
+      "name": "Deslizamiento de papel con textura",
       "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
+      "gesture": "deslizar-papel",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina",
-        "transicion"
+        "papel",
+        "textura",
+        "roce",
+        "seco",
+        "arrastre",
+        "corto"
       ],
       "file": "files/pagina-transicion-11.mp3",
       "duration": 1.44,
       "sha256": "8edc42b6e6703231d98cdaf581d7f4c5837d52887f86e9d742c56d73e74f0cb8",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (11).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Roce seco y texturizado de una hoja ligeramente rígida que se arrastra hasta culminar a los 0.79 s; funciona bien al deslizar fichas, tarjetas o recortes de papel sobre la mesa o el encuadre.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-12",
-      "name": "Página de transición 12",
+      "name": "Vuelta de página con pellizco inicial",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "chasquido",
+        "aire",
+        "agudo",
+        "corto"
       ],
       "file": "files/pagina-transicion-12.mp3",
       "duration": 1.44,
       "sha256": "34d6e82766603752b646c499b20997de9cd4156b6a87b0608d1b91fb17b953bd",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (12).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Arranca con un chasquido agudo al coger la esquina del papel (0.19 s) seguido de un barrido aéreo que culmina hacia los 0.46 s; sirve para mostrar cómo se levanta y voltea una hoja o apunte.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-13",
-      "name": "Página de transición 13",
+      "name": "Paso de página seco de cartulina",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "cartulina",
+        "seco",
+        "corto",
+        "pausa"
       ],
       "file": "files/pagina-transicion-13.mp3",
       "duration": 1.776,
       "sha256": "b7b1e8b8be0a3fadf4607daa75398567d8673ffd993f4abaa3fc8ab138675612",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (13).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Tras una breve pausa inicial de unos 0.3 s, dispara un golpe seco y limpio de vuelta de hoja rígida o cartulina a los 0.42 s con cola corta; útil para pasar láminas gruesas o páginas de revista.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-14",
-      "name": "Página de transición 14",
+      "name": "Deslizamiento rápido y brillante de hoja",
       "family": "paper",
-      "gesture": "pasar-pagina",
-      "energy": "low",
+      "gesture": "deslizar-papel",
+      "energy": "medium",
       "styles": [
         "all"
       ],
       "tags": [
-        "pagina",
-        "transicion"
+        "papel",
+        "hoja",
+        "rapido",
+        "brillante",
+        "roce",
+        "corto"
       ],
       "file": "files/pagina-transicion-14.mp3",
       "duration": 1.44,
       "sha256": "518407c7edfe4c3a370912cab485f4c916786f69c2dbf98c762022ab80c85756",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (14).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "Barrido brillante, continuo y ágil de papel que cruza con fricción clara y alcanza la cresta a los 0.54 s; encaja con una hoja o nota que entra o sale rápido por el lateral de la pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     },
     {
       "id": "pagina-transicion-15",
-      "name": "Página de transición 15",
+      "name": "Paso de página fuerte de papel grueso",
       "family": "paper",
       "gesture": "pasar-pagina",
-      "energy": "low",
+      "energy": "high",
       "styles": [
         "all"
       ],
       "tags": [
+        "papel",
         "pagina",
-        "transicion"
+        "grueso",
+        "fuerte",
+        "aire",
+        "roce"
       ],
       "file": "files/pagina-transicion-15.mp3",
       "duration": 1.776,
       "sha256": "e13857821c853896815193cb9c219352c04c7baead895ee26785848c8b42fb00",
       "license": "cc0",
       "source": "colección personal (FL Studio 20), cedida al dominio público · original «Turn Page Transition (15).wav»",
-      "description": "Página que pasa como transición visible.",
-      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+      "description": "El golpe más lleno y potente de la serie: un volteo amplio y enérgico de papel grueso o pequeño fajo que culmina a los 0.43 s con cuerpo de roce denso; ideal para cambios de capítulo o página con énfasis por encima de la voz.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "pagina",
+        "papel"
+      ],
+      "origin": "kit-pagina-transicion"
     }
   ]
 }
