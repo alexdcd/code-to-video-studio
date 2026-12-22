@@ -1339,6 +1339,829 @@
         "papel"
       ],
       "origin": "kit-pagina-transicion"
+    },
+    {
+      "id": "contador-odometro",
+      "name": "Rueda de dígitos",
+      "family": "digital",
+      "gesture": "contador",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "tic",
+        "rueda",
+        "acelera",
+        "frena"
+      ],
+      "file": "files/contador-odometro.mp3",
+      "duration": 1.776,
+      "sha256": "cdcdd58b52ee11f55fbf384fbb881c892944506d9c498d00d8a4c3abc1f2ac3d",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Tics que aceleran y frenan como un cuentakilómetros; para una cifra que sube rodando.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "contador-digital",
+      "name": "Ticker digital",
+      "family": "digital",
+      "gesture": "contador",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "blip",
+        "digital",
+        "sube"
+      ],
+      "file": "files/contador-digital.mp3",
+      "duration": 1.344,
+      "sha256": "00500ace5ec2517a1ef792099e8bda1529839695a1bfffb9c58b0cc699739556",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Blips regulares que suben de tono; para contadores en pantalla o datos que cargan.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "contador-scroll",
+      "name": "Scroll de rueda",
+      "family": "click",
+      "gesture": "contador",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "clic",
+        "rueda",
+        "scroll",
+        "corto"
+      ],
+      "file": "files/contador-scroll.mp3",
+      "duration": 1.044898,
+      "sha256": "b0cf311f5b9e8cdc762a72054470cffc21f5959ec583081f54e4d7c96b8009c8",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/interface-sounds · original «scroll_003.ogg»",
+      "description": "Ráfaga de clics de rueda de ratón; para números que pasan rápido o listas que se desplazan.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
+    },
+    {
+      "id": "cifra-golpe",
+      "name": "Golpe editorial de cifra",
+      "family": "impact",
+      "gesture": "cifra",
+      "energy": "high",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "golpe",
+        "grave",
+        "chispa",
+        "corto",
+        "seco"
+      ],
+      "file": "files/cifra-golpe.mp3",
+      "duration": 0.744,
+      "sha256": "e8875b3deb03012e8d0905789168a8c4c9ff61bf55c5e3ea348a62e91827975f",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Thump medio con chispa y cola corta; para cuando aterriza una cifra grande.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "cifra-madera",
+      "name": "Golpe de madera grave",
+      "family": "impact",
+      "gesture": "cifra",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "madera",
+        "grave",
+        "corto"
+      ],
+      "file": "files/cifra-madera.mp3",
+      "duration": 0.624,
+      "sha256": "63b7869fba7b9d74b323fe0f57aa794f6dd9a1b5a08d351be9869942cb108cda",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Toque de madera con fondo grave; para datos destacados sin dramatismo.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "grafico-sube",
+      "name": "Arpegio que sube",
+      "family": "shimmer",
+      "gesture": "grafico",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "marimba",
+        "arpegio",
+        "sube",
+        "suave"
+      ],
+      "file": "files/grafico-sube.mp3",
+      "duration": 1.44,
+      "sha256": "64da69bbdc43a422c39a9b56887eb87f89abb875ea3d746de8c7a552fff6bbc9",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Cinco notas de marimba ascendentes; para barras o curvas que crecen.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "grafico-baja",
+      "name": "Arpegio que baja",
+      "family": "shimmer",
+      "gesture": "grafico",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "marimba",
+        "arpegio",
+        "baja",
+        "suave"
+      ],
+      "file": "files/grafico-baja.mp3",
+      "duration": 1.44,
+      "sha256": "baf61cab79b3e7518ca9e5bd872fef5742eb1b0f46981055a9079ccd31f11efd",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Arpegio descendente; para caídas de mercado o métricas que bajan.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "grafico-confirmacion",
+      "name": "Confirmación ascendente",
+      "family": "pop",
+      "gesture": "grafico",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "ascendente",
+        "interfaz",
+        "corto"
+      ],
+      "file": "files/grafico-confirmacion.mp3",
+      "duration": 0.339592,
+      "sha256": "addb472b8f11c300aa94725499f7e753143114b0912f79f767f708e7c3d7b892",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/interface-sounds · original «confirmation_001.ogg»",
+      "description": "Dos notas que suben; para una barra que llega a su valor o un gráfico que se completa.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
+    },
+    {
+      "id": "desaparecer-pop",
+      "name": "Pop inverso",
+      "family": "pop",
+      "gesture": "desaparecer",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "pop",
+        "burbuja",
+        "cierra",
+        "corto"
+      ],
+      "file": "files/desaparecer-pop.mp3",
+      "duration": 0.264,
+      "sha256": "561749c0e6c0fce41021cd1d91d826f0d06b222575e7540a928e74b7e3d3953e",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Burbuja que se cierra; para tarjetas o recuadros que salen.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "desaparecer-swipe",
+      "name": "Barrido de salida",
+      "family": "whoosh",
+      "gesture": "desaparecer",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "aire",
+        "barrido",
+        "corto",
+        "suave"
+      ],
+      "file": "files/desaparecer-swipe.mp3",
+      "duration": 0.336,
+      "sha256": "e9c61a92c703efbfd685cff76afcbeb83a3b419f85bffbb05d4551af0086e434",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Barrido de aire de 0,3 s; para elementos que salen de pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "desaparecer-minimizar",
+      "name": "Minimizar",
+      "family": "pop",
+      "gesture": "desaparecer",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "interfaz",
+        "baja",
+        "corto"
+      ],
+      "file": "files/desaparecer-minimizar.mp3",
+      "duration": 0.261224,
+      "sha256": "cc2f704414790c7a17617955a50af71374d5ec2c0b0666e92ac13cbd03414e31",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/interface-sounds · original «minimize_008.ogg»",
+      "description": "Tono que baja y se apaga; para ventanas o paneles que se cierran.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
+    },
+    {
+      "id": "desaparecer-atras",
+      "name": "Atrás",
+      "family": "click",
+      "gesture": "desaparecer",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "interfaz",
+        "clic",
+        "muy-corto"
+      ],
+      "file": "files/desaparecer-atras.mp3",
+      "duration": 0.130612,
+      "sha256": "6e74937d7d9fe7e3c7af806388b18cf1396d8faf7495f00a414bf912b744f87c",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/interface-sounds · original «back_002.ogg»",
+      "description": "Clic muy corto de vuelta atrás; para retirar un elemento discreto.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
+    },
+    {
+      "id": "texto-tap",
+      "name": "Toque de texto",
+      "family": "pop",
+      "gesture": "texto-aparece",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "marimba",
+        "toque",
+        "suave",
+        "corto"
+      ],
+      "file": "files/texto-tap.mp3",
+      "duration": 0.216,
+      "sha256": "08e0feca7000659fd897e24f9d2351a3bf6b5a24601fda17c954ac5a7aaaabb5",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Toque de marimba suave; para un rótulo o una palabra que aparece.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "texto-palabras",
+      "name": "Palabra a palabra",
+      "family": "pop",
+      "gesture": "texto-aparece",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "marimba",
+        "serie",
+        "palabras"
+      ],
+      "file": "files/texto-palabras.mp3",
+      "duration": 0.984,
+      "sha256": "0c57f122e648da16dbf2808804b0e24d4e35a3933df1e11060a93ce8cda92076",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Cinco micro-toques seguidos; para texto que entra palabra a palabra.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "encajar-madera",
+      "name": "Encaje de madera",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "madera",
+        "encaje",
+        "corto"
+      ],
+      "file": "files/encajar-madera.mp3",
+      "duration": 0.336,
+      "sha256": "c5c513e828fd5a2a0251ea952ea3e9fcf31c6e20dbdc66428e106f744d84c581",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Dos toques de madera; para piezas o módulos que encajan.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "encajar-iman",
+      "name": "Encaje magnético",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "iman",
+        "clic",
+        "grave",
+        "corto"
+      ],
+      "file": "files/encajar-iman.mp3",
+      "duration": 0.336,
+      "sha256": "0c9b64347f31bef5f2ca2739b9e2a8c63e59dd604d7c0f3c01c66eb30d738c5a",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Clic seco con asiento grave; para piezas que se acoplan por imán.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "encajar-cierre",
+      "name": "Cierre mecánico",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "mecanico",
+        "clic",
+        "cierre"
+      ],
+      "file": "files/encajar-cierre.mp3",
+      "duration": 0.432,
+      "sha256": "cb5c2c9da0041c4172fc9fa7c210ffd014f6163d46991ba52bf8d33a61494197",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Dos clics y un asiento grave; para un bloqueo o un módulo que queda fijo.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "encajar-interruptor",
+      "name": "Interruptor",
+      "family": "click",
+      "gesture": "encajar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "interruptor",
+        "clic",
+        "plastico"
+      ],
+      "file": "files/encajar-interruptor.mp3",
+      "duration": 0.653061,
+      "sha256": "6666bc5623bd6d38345aca3fc3782fec523e5f92d21fdcafe8940b55a862fd35",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/interface-sounds · original «switch_002.ogg»",
+      "description": "Interruptor de plástico; para activar, fijar o conmutar algo.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
+    },
+    {
+      "id": "encajar-pestillo",
+      "name": "Pestillo metálico",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "metal",
+        "pestillo",
+        "cierre"
+      ],
+      "file": "files/encajar-pestillo.mp3",
+      "duration": 0.288,
+      "sha256": "8213b51928777ef90ddbae91d9650b2e8fb13d05a4c01b7334fa5fe40e7ab8a9",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/rpg-audio · original «metalLatch.ogg»",
+      "description": "Pestillo de metal que cierra; para candados, cajas o puertas que se cierran.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney",
+      "requires": [
+        "metal",
+        "candado",
+        "cerrar",
+        "pestillo",
+        "caja"
+      ]
+    },
+    {
+      "id": "encajar-caja-madera",
+      "name": "Caja de madera",
+      "family": "foley",
+      "gesture": "encajar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "madera",
+        "caja",
+        "golpe",
+        "corto"
+      ],
+      "file": "files/encajar-caja-madera.mp3",
+      "duration": 0.156735,
+      "sha256": "c4b385057fb547d970d64373f322570d28c394a2cacba22993c137b58ad8304b",
+      "license": "cc0",
+      "source": "https://freesound.org/people/shanecutrufello/sounds/556301/ · MP3 HQ: https://cdn.freesound.org/previews/556/556301_12476975-hq.mp3",
+      "description": "Golpe seco de caja de madera; para algo que se coloca o encaja en su sitio.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "shanecutrufello"
+    },
+    {
+      "id": "firma-cristal",
+      "name": "Resolución de cristal",
+      "family": "shimmer",
+      "gesture": "firma",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "cristal",
+        "acorde",
+        "resuelve",
+        "limpio"
+      ],
+      "file": "files/firma-cristal.mp3",
+      "duration": 2.04,
+      "sha256": "cf1ac61acdc64d1b42c5b271608f84ec2ab81ca5dfa9c9b7c4274a20e661510e",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Arpegio de cristal que resuelve; para un cierre o un logo limpio.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "frenazo-cinta",
+      "name": "Frenazo de cinta",
+      "family": "texture",
+      "gesture": "giro",
+      "energy": "high",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "cinta",
+        "frena",
+        "corte",
+        "pero"
+      ],
+      "file": "files/frenazo-cinta.mp3",
+      "duration": 0.84,
+      "sha256": "4e1a6ef163ea514b322cb0c7548fd7569227210c98b938d10bd6e9f74a9377d5",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Acorde que cae de tono hasta pararse; para cortar en seco antes de un «pero».",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "rebote-goma",
+      "name": "Rebote de goma",
+      "family": "foley",
+      "gesture": "rebotar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "goma",
+        "rebote",
+        "elastico"
+      ],
+      "file": "files/rebote-goma.mp3",
+      "duration": 0.936,
+      "sha256": "e81ac779795e8a9f1c6b46e27a08f335fda4b70b5479c9b5f83aa64a20e4a3dd",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Tres rebotes que se apagan; para elementos que caen y botan con elasticidad.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "rebote-muelle",
+      "name": "Muelle",
+      "family": "foley",
+      "gesture": "rebotar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "muelle",
+        "vibra",
+        "metal"
+      ],
+      "file": "files/rebote-muelle.mp3",
+      "duration": 1.344,
+      "sha256": "e05251b6edfcefe80d9cdb52b6de2444649c08fa1e5472b1446668d60aefb64b",
+      "license": "cc0",
+      "source": "https://opengameart.org/content/100-cc0-sfx · original «spring_02.ogg»",
+      "description": "Muelle que vibra; para un rebote cómico o algo que salta.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "rubberduck"
+    },
+    {
+      "id": "girar-dial",
+      "name": "Dial mecánico",
+      "family": "click",
+      "gesture": "girar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "dial",
+        "clic",
+        "mecanico"
+      ],
+      "file": "files/girar-dial.mp3",
+      "duration": 0.936,
+      "sha256": "0a7f81ac213fd16efe8a848520e432efc561812c1af31a3932409635caa2bee9",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Serie de clics de dial; para ruedas, selectores o diales que giran.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    {
+      "id": "girar-papel",
+      "name": "Papel que gira",
+      "family": "paper",
+      "gesture": "girar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "papel",
+        "volteo",
+        "corto"
+      ],
+      "file": "files/girar-papel.mp3",
+      "duration": 0.548571,
+      "sha256": "2164aa73e45a4c2220678c59db3699870a13445c1c5e49c9b0764bbeb54dd36d",
+      "license": "cc0",
+      "source": "https://freesound.org/people/1bob/sounds/651514/ · MP3 HQ: https://cdn.freesound.org/previews/651/651514_11611892-hq.mp3",
+      "description": "Volteo de papel; para una tarjeta o un documento que gira.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "1bob",
+      "requires": [
+        "papel",
+        "tarjeta",
+        "documento",
+        "carta"
+      ]
+    },
+    {
+      "id": "materia-cristal",
+      "name": "Cristal fino",
+      "family": "texture",
+      "gesture": "materia",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "cristal",
+        "fino",
+        "tintineo"
+      ],
+      "file": "files/materia-cristal.mp3",
+      "duration": 0.456,
+      "sha256": "b2b1d091d19d0ff627baff7d5d0cbb3c85b59899ae068a0b34f489952521d3d1",
+      "license": "cc0",
+      "source": "https://opengameart.org/content/100-cc0-sfx · original «glass_03.ogg»",
+      "description": "Tintineo de cristal; para partículas que se forman o materia que cristaliza.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "rubberduck"
+    },
+    {
+      "id": "latido-sintetico",
+      "name": "Latido grave",
+      "family": "bass",
+      "gesture": "latido",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "latido",
+        "grave",
+        "corazon"
+      ],
+      "file": "files/latido-sintetico.mp3",
+      "duration": 3.072,
+      "sha256": "618b15addf782ca44bcbfcfdde2e601227ffdd8ea47606cdb1a7b20a41a825b6",
+      "license": "cc0",
+      "source": "síntesis propia del Studio (sintetizar_sfx.py, semilla 20261222), cedida al dominio público",
+      "description": "Tres latidos graves limpios; para tensión o un momento vital.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "requires": [
+        "corazon",
+        "latido",
+        "pulso",
+        "tension"
+      ]
+    },
+    {
+      "id": "lapiz-circulo",
+      "name": "Lápiz que rodea",
+      "family": "paper",
+      "gesture": "trazar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "lapiz",
+        "circulo",
+        "trazo"
+      ],
+      "file": "files/lapiz-circulo.mp3",
+      "duration": 0.528,
+      "sha256": "d98fe1550e64e6811efbaa59e410ddb9d29987a88f107342567667f4d20e8e8c",
+      "license": "cc0",
+      "source": "https://freesound.org/people/sokworks/sounds/860361/ · MP3 HQ: https://cdn.freesound.org/previews/860/860361_19004943-hq.mp3",
+      "description": "Lápiz que traza un círculo; para rodear algo a mano.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "sokworks",
+      "requires": [
+        "lapiz",
+        "dibujar",
+        "boceto",
+        "garabato",
+        "a-mano",
+        "cuaderno",
+        "rodear"
+      ],
+      "origin": "lapiz-freesound"
+    },
+    {
+      "id": "lapiz-continuo",
+      "name": "Lápiz continuo",
+      "family": "paper",
+      "gesture": "trazar",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "lapiz",
+        "trazo",
+        "largo",
+        "escribir"
+      ],
+      "file": "files/lapiz-continuo.mp3",
+      "duration": 3.030204,
+      "sha256": "a53bf88226f0e4cf35b63eb998a94e2b5863b2ba157188714d6c20e7ed764052",
+      "license": "cc0",
+      "source": "https://freesound.org/people/sseletskyy/sounds/180441/ · MP3 HQ: https://cdn.freesound.org/previews/180/180441_1114340-hq.mp3",
+      "description": "Trazo de lápiz de 3 s; para escribir o dibujar a mano en pantalla.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "sseletskyy",
+      "requires": [
+        "lapiz",
+        "dibujar",
+        "boceto",
+        "escribir-a-mano",
+        "a-mano",
+        "cuaderno"
+      ],
+      "origin": "lapiz-freesound"
+    },
+    {
+      "id": "cinta-rebobinar",
+      "name": "Rebobinado de cinta",
+      "family": "texture",
+      "gesture": "rebobinar",
+      "energy": "medium",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "cinta",
+        "rebobinar",
+        "atras"
+      ],
+      "file": "files/cinta-rebobinar.mp3",
+      "duration": 3.500408,
+      "sha256": "5d0460bffb477dd2a18b0a4895684a1b10e33f7c836340db344a1eabce98aa31",
+      "license": "cc0",
+      "source": "https://freesound.org/people/nic_navr08/sounds/832279/ · MP3 HQ: https://cdn.freesound.org/previews/832/832279_16283013-hq.mp3",
+      "description": "Imitación de cinta rebobinando; para volver atrás en el tiempo o en el montaje.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "nic_navr08"
+    },
+    {
+      "id": "camara-zoom",
+      "name": "Zoom de cámara",
+      "family": "foley",
+      "gesture": "camara",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "camara",
+        "zoom",
+        "motor"
+      ],
+      "file": "files/camara-zoom.mp3",
+      "duration": 3.792,
+      "sha256": "7f311c96e0bd64beb9b0943fa959d5fb32235d148792dee84b18d65ed221f5f5",
+      "license": "cc0",
+      "source": "https://freesound.org/people/sheepfilms/sounds/154795/ · MP3 HQ: https://cdn.freesound.org/previews/154/154795_1027757-hq.mp3",
+      "description": "Motor de zoom de cámara; para acercamientos con una cámara visible.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "sheepfilms",
+      "requires": [
+        "camara",
+        "zoom",
+        "objetivo",
+        "lente",
+        "foto"
+      ]
+    },
+    {
+      "id": "papel-hoja",
+      "name": "Hoja de papel",
+      "family": "paper",
+      "gesture": "deslizar-papel",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "papel",
+        "hoja",
+        "corto"
+      ],
+      "file": "files/papel-hoja.mp3",
+      "duration": 0.456,
+      "sha256": "bb757ed2a6cb13e137636f7406007f07eeaa8a6d2688418ee24df017ffc62823",
+      "license": "cc0",
+      "source": "https://opengameart.org/content/100-cc0-sfx · original «paper_01.ogg»",
+      "description": "Hoja que se mueve; para documentos o recortes que entran.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "rubberduck"
+    },
+    {
+      "id": "libro-hojear",
+      "name": "Hojear libro",
+      "family": "paper",
+      "gesture": "pasar-pagina",
+      "energy": "low",
+      "styles": [
+        "all"
+      ],
+      "tags": [
+        "libro",
+        "pagina",
+        "corto"
+      ],
+      "file": "files/libro-hojear.mp3",
+      "duration": 0.456,
+      "sha256": "5da3d88401a9a2a994b365ada2b55458847e09994120bd521792eed46911f867",
+      "license": "cc0",
+      "source": "https://kenney.nl/assets/rpg-audio · original «bookFlip2.ogg»",
+      "description": "Pasada corta de páginas de libro; para hojear o cambiar de documento.",
+      "license_ref": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney"
     }
   ]
 }
