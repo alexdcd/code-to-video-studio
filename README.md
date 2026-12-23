@@ -329,6 +329,7 @@ docs/
   rendering.md
   encoding-web.md
   sfx.md
+  broll.md
 ```
 
 ---
