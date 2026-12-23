@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes } from "node:crypto";
-import { declaredAudioFromBrief, parseBriefAuthoring, parseBriefReference } from "./review-core.mjs";
+import { briefAudio, frontmatter, markdownTable, parseBriefAuthoring, parseBriefReference } from "./review-core.mjs";
 import { resolveProjectScriptPath } from "./project-paths.mjs";
 
 const EMPTY_FIELD = /^\s*[-*]\s*(?:\*\*[^*]+:\*\*\s*(?:\([^)]*\))?|\*\*[^*]+\*\*\s*:\s*(?:\([^)]*\))?)\s*$/;
@@ -25,12 +25,8 @@ function readJson(file) {
   }
 }
 
-function frontmatter(text) {
-  return text?.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/)?.[1] ?? "";
-}
-
 function scalar(text, key) {
-  return frontmatter(text).match(new RegExp(`^${key}\\s*:\\s*([^#\\n]+)`, "mi"))?.[1]
+  return (frontmatter(text) ?? "").match(new RegExp(`^${key}\\s*:\\s*([^#\\n]+)`, "mi"))?.[1]
     ?.trim().replace(/^['"]|['"]$/g, "") ?? null;
 }
 
@@ -104,35 +100,35 @@ function mapStoryboardState(value) {
 }
 
 function compositionExists(projectDir, value) {
-  const candidate = path.basename((value ?? "").replace(/`/g, "").trim());
-  if (!candidate) return false;
+  const raw = (value ?? "").replace(/`/g, "").trim();
+  if (!raw) return false;
+  const candidate = path.basename(raw);
   const filename = path.extname(candidate) ? candidate : `${candidate}.html`;
-  return fs.existsSync(path.join(projectDir, "compositions", filename));
+  if (fs.existsSync(path.join(projectDir, "compositions", filename))) return true;
+  if (/^index(?:\.html?)?$/i.test(raw)) {
+    return fs.existsSync(path.join(projectDir, "index.html"));
+  }
+  if ((raw.includes("/") || /\.(?:html?|m?js)$/i.test(raw)) && !path.isAbsolute(raw)) {
+    const root = path.resolve(projectDir);
+    const resolved = path.resolve(root, raw);
+    const relative = path.relative(root, resolved);
+    if (relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)) {
+      return fs.existsSync(resolved) && fs.statSync(resolved).isFile();
+    }
+  }
+  return false;
 }
 
 function storyboardRows(storyboard, projectDir) {
   if (!storyboard) return { status: "unknown", rows: [], counts: emptyStoryboardCounts() };
-  const lines = storyboard.split(/\r?\n/);
-  let headerIndex = -1;
-  let headers = [];
-  for (let index = 0; index < lines.length; index++) {
-    if (!lines[index].startsWith("|")) continue;
-    const cells = lines[index].split("|").slice(1, -1).map(cell => cell.trim().toLowerCase());
-    if (cells.some(cell => /^(file|archivo|scene|escena|id|#|no\.)$/.test(cell))
-      && cells.some(cell => /^(time|tiempo)$/.test(cell))) {
-      headerIndex = index;
-      headers = cells;
-      break;
-    }
-  }
-  if (headerIndex < 0) return { status: "unknown", rows: [], counts: emptyStoryboardCounts() };
+  const table = markdownTable(storyboard, cells => cells.some(cell => /^(file|archivo|scene|escena|id|#|no\.)$/.test(cell))
+    && cells.some(cell => /^(time|tiempo)$/.test(cell)));
+  if (!table) return { status: "unknown", rows: [], counts: emptyStoryboardCounts() };
+  const { headers } = table;
   const fileIndex = headers.findIndex(cell => /^(file|archivo|scene|escena|id)$/.test(cell));
   const stateIndex = headers.findIndex(cell => /^(status|estado)$/.test(cell));
   const rows = [];
-  for (const line of lines.slice(headerIndex + 1)) {
-    if (!line.startsWith("|")) break;
-    if (/^\|\s*:?-{2,}/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map(cell => cell.trim());
+  for (const cells of table.rows) {
     if (cells.length !== headers.length) continue;
     const first = cells[0] ?? "";
     const rowNumber = first.match(/^(\d{1,2})(?:\s*[-–—]\s*\d{1,2})?$/)?.[1];
@@ -162,34 +158,6 @@ function storyboardRows(storyboard, projectDir) {
 
 function emptyStoryboardCounts() {
   return { total: 0, outline: 0, built: 0, animated: 0, reviewed: 0, missingComposition: 0 };
-}
-
-function audioFields(brief) {
-  const front = frontmatter(brief);
-  const values = {};
-  for (const line of front.split(/\r?\n/)) {
-    const match = line.match(/^\s*(voice|music|audio)\s*:\s*(.+)$/i);
-    if (match) values[match[1].toLowerCase()] = match[2].trim();
-  }
-  for (const line of (brief ?? "").split(/\r?\n/)) {
-    const match = line.replace(/\*\*/g, "").trim().match(/^(voice|voz|music(?:\s+and\s+sound)?|m[uú]sica(?:\s+y\s+sonido)?|audio)\s*:\s*(.+)$/i);
-    if (!match) continue;
-    const key = /^(voice|voz)$/i.test(match[1]) ? "voice"
-      : /^audio$/i.test(match[1]) ? "audio" : "music";
-    values[key] ??= match[2].trim();
-  }
-  return values;
-}
-
-function isNoAudioValue(value) {
-  return /^(?:none|no|false|n\/a|silent|sin\s+(?:voz|m[uú]sica|audio)|ningun[oa]?)\b/i.test(value ?? "");
-}
-
-function declaresNoAudio(brief) {
-  if (/\b(?:silent visual (?:study|test)|no audio by design|sin audio por dise[nñ]o)\b/i.test(brief ?? "")) return true;
-  const values = audioFields(brief);
-  return Boolean(values.audio && isNoAudioValue(values.audio))
-    || Boolean(values.voice && values.music && isNoAudioValue(values.voice) && isNoAudioValue(values.music));
 }
 
 function sourceFiles(projectDir) {
@@ -371,12 +339,10 @@ function audioState(projectDir, brief) {
   });
   const musicPlan = fs.existsSync(path.join(projectDir, "musica", "music-plan.json"));
   const declared = localSources.length > 0 || musicPlan;
-  const noAudio = declaresNoAudio(brief);
-  const briefDeclaresAudio = declaredAudioFromBrief(brief ?? "")
-    || Object.values(audioFields(brief ?? "")).some(value => !isNoAudioValue(value));
+  const wanted = briefAudio(brief);
   const status = missing.length ? "missing-assets"
     : declared ? (sources.size ? "declared" : "planned")
-      : noAudio ? "silent" : briefDeclaresAudio ? "missing" : "unknown";
+      : wanted.silent ? "silent" : wanted.declared ? "missing" : "unknown";
   return { status, tracks: sources.size, plan: musicPlan ? "present" : "unknown", missingAssets: missing };
 }
 

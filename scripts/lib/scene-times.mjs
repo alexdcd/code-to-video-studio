@@ -21,7 +21,18 @@ export function readSceneTimes(projectDir) {
 }
 
 export function checkTimes(scenes) {
-  return [...new Set(scenes.flatMap(scene => [scene.midpointSeconds, scene.fullSeconds]))].sort((a, b) => a - b);
+  const times = [];
+  for (const scene of scenes) {
+    times.push(scene.midpointSeconds, scene.fullSeconds);
+    const span = Number(scene.endSeconds) - Number(scene.startSeconds);
+    if (Number.isFinite(span) && span > 10) {
+      const segments = Math.min(8, Math.ceil(span / 8));
+      for (let k = 1; k < segments; k++) {
+        times.push(Number((scene.startSeconds + (span * k) / segments).toFixed(3)));
+      }
+    }
+  }
+  return [...new Set(times)].sort((a, b) => a - b);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -291,6 +291,31 @@ export async function hashStoryboardInputs(projectDir) {
   return { inputs: ordered, digest };
 }
 
+// Lo que decide si un check pasa, además del proyecto. Va aparte de STUDIO_CAPTURE_INPUTS: cambiarlo no caduca las capturas.
+const CHECK_INPUTS = [
+  "node_modules/hyperframes/package.json",
+  "scripts/in-project.mjs",
+  "scripts/lib/check_summary.py",
+  "scripts/lib/motion-probe.mjs",
+  "scripts/lib/review-core.mjs",
+];
+
+// Huella para renders/check.json: review solo reutiliza el check si no han cambiado ni el proyecto ni la validación.
+// null = no se pudo calcular.
+export async function projectDigest(projectDir) {
+  try {
+    const parts = [(await hashStoryboardInputs(projectDir)).digest];
+    const studioRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    for (const relative of CHECK_INPUTS) {
+      const absolute = path.join(studioRoot, relative);
+      parts.push(`${relative}:${fs.existsSync(absolute) ? await sha256File(absolute) : "missing"}`);
+    }
+    return crypto.createHash("sha256").update(parts.join("\n")).digest("hex");
+  } catch {
+    return null;
+  }
+}
+
 // Qué entradas difieren entre dos huellas (para decir qué cambió durante una captura).
 export function diffStoryboardInputs(before, after) {
   const keys = new Set([...Object.keys(before.inputs), ...Object.keys(after.inputs)]);

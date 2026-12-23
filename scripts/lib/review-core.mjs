@@ -84,7 +84,13 @@ export function sceneRows(timeline) {
     const key = `${row.file ?? ""}:${row.id}:${row.absStart ?? row.start}`;
     if (!unique.has(key)) unique.set(key, row);
   }
-  return [...unique.values()].sort((a, b) => (a.absStart ?? a.start) - (b.absStart ?? b.start));
+  const sorted = [...unique.values()].sort((a, b) => (a.absStart ?? a.start) - (b.absStart ?? b.start));
+  if (sorted.length > 0) return sorted;
+  const duration = Number(timeline?.timeline?.duration);
+  if (Number.isFinite(duration) && duration > 0) {
+    return [{ id: "root", start: 0, end: duration, absStart: 0, absEnd: duration, syntheticRoot: true }];
+  }
+  return [];
 }
 
 // Review instants per scene: "opening" catches empty starts, "full" is the moment the scene's content
@@ -130,10 +136,37 @@ export function findMissingAssets(value) {
   return [...found].sort();
 }
 
+export function frontmatter(text) {
+  return text?.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/)?.[1] ?? null;
+}
+
+// Tabla Markdown cuya cabecera cumple isHeader(celdas en minúsculas) → { headers, rows } o null.
+export function markdownTable(markdown, isHeader) {
+  const cells = line => line.split("|").slice(1, -1).map(cell => cell.trim());
+  const lines = (markdown ?? "").split(/\r?\n/);
+  const start = lines.findIndex(line => line.startsWith("|") && isHeader(cells(line.toLowerCase())));
+  if (start < 0) return null;
+  const rows = [];
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith("|")) break;
+    if (!/^\|\s*:?-+:?\s*\|/.test(line)) rows.push(cells(line));
+  }
+  return { headers: cells(lines[start].toLowerCase()), rows };
+}
+
+const storyboardTable = markdown => markdownTable(markdown, headers => headers.some(cell => /tiempo|time/.test(cell)));
+const TIME_RANGE = /(-?\d+(?:[.,]\d+)?)\s*(?:–|—|−|\bto\b|-)\s*(-?\d+(?:[.,]\d+)?)/i;
+
+// «0–4,5» → [0, 4.5]; null si la celda no tiene un intervalo.
+function timeRange(cell) {
+  const range = (cell ?? "").match(TIME_RANGE);
+  return range ? [Number(range[1].replace(",", ".")), Number(range[2].replace(",", "."))] : null;
+}
+
 export function parseBriefReference(brief) {
-  const frontmatter = brief.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/);
-  if (!frontmatter) return { status: "unknown", id: null, fidelity: null, keep: [], transform: {}, ignore: [] };
-  const lines = frontmatter[1].split(/\r?\n/);
+  const header = frontmatter(brief);
+  if (header == null) return { status: "unknown", id: null, fidelity: null, keep: [], transform: {}, ignore: [] };
+  const lines = header.split(/\r?\n/);
   const referenceStart = lines.findIndex(line => /^reference\s*:\s*$/.test(line));
   if (referenceStart < 0) return { status: "none", id: null, fidelity: null, keep: [], transform: {}, ignore: [] };
   const block = [];
@@ -170,31 +203,18 @@ export function parseBriefReference(brief) {
 }
 
 export function parseBriefAuthoring(brief) {
-  const frontmatter = brief.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/)?.[1] ?? "";
-  const value = frontmatter.match(/^authoring\s*:\s*([^#\n]+)\s*$/mi)?.[1]?.trim().replace(/^['"]|['"]$/g, "").toLowerCase();
+  const value = (frontmatter(brief) ?? "").match(/^authoring\s*:\s*([^#\n]+)\s*$/mi)?.[1]?.trim().replace(/^['"]|['"]$/g, "").toLowerCase();
   return value === "bespoke" || value === "template" ? value : "unknown";
 }
 
 export function parseStoryboardTiming(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  const headerIndex = lines.findIndex(line => /^\|.*(?:Tiempo|Time).*\|/i.test(line));
-  if (headerIndex < 0) return { status: "unknown", rows: 0, durationSeconds: null, intervals: [] };
-  const headers = lines[headerIndex].split("|").slice(1, -1).map(cell => cell.trim().toLowerCase());
-  const timeIndex = headers.findIndex(cell => /^(tiempo|time)$/.test(cell));
+  const table = storyboardTable(markdown);
+  const timeIndex = table?.headers.findIndex(cell => /^(tiempo|time)$/.test(cell)) ?? -1;
   if (timeIndex < 0) return { status: "unknown", rows: 0, durationSeconds: null, intervals: [] };
   const intervals = [];
-  for (const line of lines.slice(headerIndex + 1)) {
-    if (!line.startsWith("|")) break;
-    if (/^\|\s*:?-+/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map(cell => cell.trim());
-    const value = cells[timeIndex] ?? "";
-    const range = value.match(/(-?\d+(?:[.,]\d+)?)\s*(?:–|—|−|\bto\b|-)\s*(-?\d+(?:[.,]\d+)?)/i);
-    if (!range) continue;
-    const start = Number(range[1].replace(",", "."));
-    const end = Number(range[2].replace(",", "."));
-    if (Number.isFinite(start) && Number.isFinite(end) && end >= start) {
-      intervals.push({ startSeconds: start, endSeconds: end, label: cells[0] ?? "" });
-    }
+  for (const cells of table.rows) {
+    const range = timeRange(cells[timeIndex]);
+    if (range && range[1] >= range[0]) intervals.push({ startSeconds: range[0], endSeconds: range[1], label: cells[0] ?? "" });
   }
   if (intervals.length === 0) return { status: "unknown", rows: 0, durationSeconds: null, declaredDurationSeconds: null, intervals: [] };
   const declaredMatch = markdown.match(/^#.*?\(\s*(\d+(?:[.,]\d+)?)\s*s\s*\)/mi);
@@ -220,82 +240,93 @@ export function parseStoryboardTiming(markdown) {
   return { status: "measured", rows: intervals.length, durationSeconds, declaredDurationSeconds, intervals };
 }
 
-export function declaredAudioFromBrief(brief) {
-  const frontmatter = brief.match(/^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/)?.[1] ?? "";
-  let sawAudioField = false;
-  for (const line of frontmatter.split(/\r?\n/)) {
-    const match = line.match(/^\s*(voice|music|audio)\s*:\s*(.+)$/i);
-    if (!match) continue;
-    sawAudioField = true;
-    if (!/^(none|no|false|unknown|n\/a)\s*$/i.test(match[2].trim())) return true;
+const NO_AUDIO = /^(?:none|no|false|n\/a|silent|silence|silencio|demo\s+(?:silenciosa|muda)|silent\s+demo|ningun[oa]?|sin\s+(?:voz|m[uú]sica|sonido|audio))\b/i;
+const AUDIO_FIELD = /^(?:[-*]\s+)?(voice|voz|music|m[uú]sica|audio)(?:\s*(?:and|y|e|\/|&|\+)\s*[\p{L} ]+)?\s*:\s*(.+)$/iu;
+
+// Lo que el BRIEF decide sobre el audio, en el frontmatter (`voice: …`) o en sus líneas (`- **Voz:** …`). Único criterio
+// para review y status. Una línea de plantilla sin rellenar («sin voz | voz en off», «(papel: …») todavía no decide nada; «opcional» tampoco lo exige.
+// → declared: pide voz o música; silent: dice expresamente que no lleva audio.
+export function briefAudio(brief) {
+  const values = {};
+  for (const line of [...(frontmatter(brief) ?? "").split(/\r?\n/), ...(brief ?? "").split(/\r?\n/)]) {
+    const [, label, raw] = line.replace(/\*\*/g, "").trim().match(AUDIO_FIELD) ?? [];
+    const value = raw?.trim();
+    if (!value || /^(?:[([]|(?:unknown|optional|opcional)\b)|\s\|\s/i.test(value)) continue;
+    const key = /^(voice|voz)$/i.test(label) ? "voice" : /^audio$/i.test(label) ? "audio" : "music";
+    values[key] ??= !NO_AUDIO.test(value);
   }
-  if (sawAudioField) return false;
-  const fields = brief.split(/\r?\n/).map(line => line.replace(/\*\*/g, "").trim())
-    .map(line => line.match(/^(voz|voice|m[uú]sica(?:\s+y\s+sonido)?|music|audio)\s*:\s*(.+)$/i))
-    .filter(Boolean);
-  for (const [, label, value] of fields) {
-    const text = value.toLowerCase();
-    if (/^(none|no|false|n\/a|ninguna?|sin\s+(?:voz|m[uú]sica|audio))\b/.test(text)) continue;
-    if (/^(voz|voice)$/.test(label.toLowerCase()) && /\b(?:sin\s+voz|no\s+voice|no\s+off|none)\b/.test(text)) continue;
-    return true;
-  }
-  return false;
+  const written = /\b(?:silent visual (?:study|test)|no audio by design|sin audio por dise[nñ]o)\b/i.test(brief ?? "");
+  const declared = !written && Object.values(values).some(Boolean);
+  return { declared, silent: written || (!declared && (values.audio === false || (values.voice === false && values.music === false))) };
 }
 
 // Lee la columna «Subtítulo»/«Subtitle» del STORYBOARD (sí/no · motivo) y devuelve los tramos sin subtítulo
 // (para `ocultar` en MAFIA.subs / MAFIA.captions). Por defecto van activos en toda la narración; solo se omiten
 // cuando la pantalla muestra texto grande sincronizado con la voz o el brief indica lo contrario.
 export const DENSITY_SECONDS = 8;
+const INTENTIONAL_HOLD_RE = /plano\s+sostenido|sostenido\s+intencional|deliberate\s+hold|sustained\s+shot|pausa\s+intencional/i;
 
-// Escenas de más de 10 s cuyo «Evento / cambio» no fecha suficientes momentos: son las que luego se quedan quietas.
-// Cuenta instantes escritos en la celda (`49–64 s`, «en 23,5 s», `266,2 s`); pide uno por cada ~8 s.
+// Tramos de más de 10 s cuyo «Evento / cambio» no fecha evolución ni justifica un plano sostenido.
+// Cuenta instantes escritos en la celda (`49–64 s`, «en 23,5 s», `266,2 s`); orienta la revisión (~8 s).
 export function parseStoryboardDensity(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  const headerIndex = lines.findIndex(line => /^\|.*(?:Tiempo|Time).*\|/i.test(line));
-  if (headerIndex < 0) return [];
-  const headers = lines[headerIndex].split("|").slice(1, -1).map(cell => cell.trim().toLowerCase());
-  const timeIndex = headers.findIndex(cell => /^(tiempo|time)\b/.test(cell));
-  const eventIndex = headers.findIndex(cell => /^(evento|event)\b/.test(cell));
+  const table = storyboardTable(markdown);
+  if (!table) return [];
+  const timeIndex = table.headers.findIndex(cell => /^(tiempo|time)\b/.test(cell));
+  const eventIndex = table.headers.findIndex(cell => /^(evento|event)\b/.test(cell));
   if (timeIndex < 0 || eventIndex < 0) return [];
   const thin = [];
-  for (const line of lines.slice(headerIndex + 1)) {
-    if (!line.startsWith("|")) break;
-    if (/^\|\s*:?-+/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map(cell => cell.trim());
-    const range = (cells[timeIndex] ?? "").match(/(-?\d+(?:[.,]\d+)?)\s*(?:–|—|−|\bto\b|-)\s*(-?\d+(?:[.,]\d+)?)/i);
+  for (const cells of table.rows) {
+    const range = timeRange(cells[timeIndex]);
     if (!range) continue;
-    const seconds = Number(range[2].replace(",", ".")) - Number(range[1].replace(",", "."));
+    const seconds = range[1] - range[0];
     if (!(seconds > 10)) continue;
-    const moments = new Set([...(cells[eventIndex] ?? "").matchAll(/(\d+(?:[.,]\d+)?)(?:\s*(?:–|—|-)\s*\d+(?:[.,]\d+)?)?\s*s\b/g)].map(match => match[1])).size;
+    const eventText = cells[eventIndex] ?? "";
+    if (INTENTIONAL_HOLD_RE.test(eventText)) continue;
+    const moments = new Set([...eventText.matchAll(/(\d+(?:[.,]\d+)?)(?:\s*(?:–|—|-)\s*\d+(?:[.,]\d+)?)?\s*s\b/g)].map(match => match[1])).size;
     const needed = Math.floor(seconds / DENSITY_SECONDS);
     if (moments < needed) thin.push({ label: (cells[0] ?? "").replace(/\*/g, "").slice(0, 40), seconds, moments, needed });
   }
   return thin;
 }
 
+export function storyboardBeatCuts(intervals, existingCutSeconds = [], durationSeconds = null, { tolerance = 0.15 } = {}) {
+  if (!Array.isArray(intervals) || !intervals.length) return [];
+  const cuts = [];
+  const taken = existingCutSeconds.filter(Number.isFinite);
+  const usedIds = new Set();
+  for (const [index, interval] of intervals.entries()) {
+    const start = Number(interval?.startSeconds);
+    if (!Number.isFinite(start) || start <= tolerance) continue;
+    if (Number.isFinite(durationSeconds) && start >= durationSeconds - tolerance) continue;
+    if (taken.some(existing => Math.abs(existing - start) <= tolerance)) continue;
+    const slug = String(interval?.label ?? "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+    let id = slug ? `beat-${slug}` : `beat-${index + 1}`;
+    if (usedIds.has(id)) id = `${id}-${index + 1}`;
+    usedIds.add(id);
+    taken.push(start);
+    cuts.push({ id, startSeconds: Number(start.toFixed(3)), source: "storyboard-beat" });
+  }
+  return cuts.sort((a, b) => a.startSeconds - b.startSeconds);
+}
+
 export function parseStoryboardSubtitles(markdown) {
-  const lines = markdown.split(/\r?\n/);
-  const headerIndex = lines.findIndex(line => /^\|.*(?:Tiempo|Time).*\|/i.test(line));
+  const table = storyboardTable(markdown);
   const empty = { status: "missing", rows: 0, withSubtitles: 0, withoutSubtitles: 0, hideRanges: [], warning: null };
-  if (headerIndex < 0) return empty;
-  const headers = lines[headerIndex].split("|").slice(1, -1).map(cell => cell.trim().toLowerCase());
-  const timeIndex = headers.findIndex(cell => /^(tiempo|time)$/.test(cell));
-  const subIndex = headers.findIndex(cell => /^(subt[ií]tulos?|subtitles?|captions?)\b/.test(cell));
+  if (!table) return empty;
+  const timeIndex = table.headers.findIndex(cell => /^(tiempo|time)$/.test(cell));
+  const subIndex = table.headers.findIndex(cell => /^(subt[ií]tulos?|subtitles?|captions?)\b/.test(cell));
   if (subIndex < 0) {
     return { ...empty, warning: "El STORYBOARD no tiene columna «Subtítulo» (sí/no · motivo): por defecto van en todo el vídeo salvo palabras grandes sincronizadas con la voz." };
   }
   const hideRanges = [];
   let withSubtitles = 0;
   let withoutSubtitles = 0;
-  for (const line of lines.slice(headerIndex + 1)) {
-    if (!line.startsWith("|")) break;
-    if (/^\|\s*:?-+/.test(line)) continue;
-    const cells = line.split("|").slice(1, -1).map(cell => cell.trim());
+  for (const cells of table.rows) {
     const verdict = (cells[subIndex] ?? "").toLowerCase();
-    const range = (cells[timeIndex] ?? "").match(/(-?\d+(?:[.,]\d+)?)\s*(?:–|—|−|\bto\b|-)\s*(-?\d+(?:[.,]\d+)?)/i);
     if (/^(no|off|sin)(?![\p{L}])/u.test(verdict)) {
       withoutSubtitles += 1;
-      if (range) hideRanges.push([Number(range[1].replace(",", ".")), Number(range[2].replace(",", "."))]);
+      const range = timeRange(cells[timeIndex]);
+      if (range) hideRanges.push(range);
     } else if (/^(s[ií]|yes|on)(?![\p{L}])/u.test(verdict)) {
       withSubtitles += 1;
     }

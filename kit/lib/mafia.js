@@ -422,7 +422,7 @@
        subs.frases(voz, {max})   → frases completas de ≤ max caracteres (48 por defecto: una o dos líneas), con { pal, ini, fin }.
                                    Conserva su segmentación histórica; con maxPal/pausa/maxDur/idioma delega en segmentar para captions.
        subs.segmentar(voz, {max, maxPal, pausa, maxDur, idioma}) → grupos equilibrados que comparten las reglas de captions.
-       subs.enfasis(spec)        → compilador de énfasis por palabra/frase clave ({ sel/recuadro, it/acento, selit/ambos }).
+       subs.enfasis(spec)        → compilador de énfasis por palabra/frase clave ({ sel/recuadro, it/cursiva/acento, bold/negrita/tono, selit/ambos }).
                                    El recuadro y el acento deben aplicarse solo a palabras clave de alto valor argumental.
        subs.montar(tl, cont, voz, {ocultar, clase, modo, max, enfasis}) → subtítulos DOM encendidos/apagados con tl.set
          modo "grupos" (por defecto): grupos de ≤3 palabras, clase «sub-grupo».
@@ -433,16 +433,17 @@
     subs: {
       enfasis(spec, prefijo = "subs") {
         const normWord = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-        const alias = { recuadro: "sel", box: "sel", sel: "sel", acento: "it", accent: "it", it: "it", ambos: "selit", both: "selit", recuadroacento: "selit", selit: "selit" };
+        const alias = { recuadro: "sel", box: "sel", sel: "sel", cursiva: "it", acento: "it", accent: "it", it: "it", bold: "bold", negrita: "bold", tono: "bold", ambos: "selit", both: "selit", recuadroacento: "selit", selit: "selit" };
         const resolverEstilo = (clave) => {
           const k = normWord(clave);
           if (alias[k]) return alias[k];
-          if (clave.includes("sel") || clave.includes("it")) return clave;
+          if (clave.includes("sel") || clave.includes("it") || clave.includes("bold")) return clave;
           return "";
         };
         const compilador = (obj) => {
           const unicas = new Map(), frasesClave = [];
           for (const [clave, lista] of Object.entries(obj || {})) {
+            if (clave === "emojis" || clave === "emoji") continue;
             if (!Array.isArray(lista)) throw new Error(`${prefijo}: enfasis.${clave} debe ser una lista de palabras`);
             const estilo = resolverEstilo(clave);
             if (!estilo) continue;

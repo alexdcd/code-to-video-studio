@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import video_metrics
@@ -16,6 +17,7 @@ import video_metrics
 ROOT = Path(__file__).resolve().parents[2]
 THRESHOLDS = (0.30, 0.15, 0.08)
 MAX_CONTACT_SHOTS = 60
+PARALLEL_SHOTS = 4  # each shot is four short FFmpeg calls
 
 
 def run_checked(args: list[str]) -> None:
@@ -84,15 +86,13 @@ def build_visual_evidence(source: Path, output_dir: Path, shots: list[dict]) -> 
     if strips_dir.exists():
         shutil.rmtree(strips_dir)
     strips_dir.mkdir(parents=True, exist_ok=True)
-    contact_frames: list[Path] = []
     indices = sample_shot_indices(len(shots))
-    frame_records = []
     with tempfile.TemporaryDirectory(prefix="production-analysis-frames-") as temp_name:
         temp_dir = Path(temp_name)
-        for sample_index, shot_index in enumerate(indices, start=1):
-            shot = shots[shot_index]
-            start = float(shot["startSeconds"])
-            end = float(shot["endSeconds"])
+
+        def shot_evidence(sample_index: int, shot_index: int) -> tuple[Path, dict]:
+            start = float(shots[shot_index]["startSeconds"])
+            end = float(shots[shot_index]["endSeconds"])
             duration = max(0.0, end - start)
             positions = [
                 min(end - 0.001, start + max(0.02, duration * fraction))
@@ -107,14 +107,18 @@ def build_visual_evidence(source: Path, output_dir: Path, shots: list[dict]) -> 
                 strip_frames.append(frame_path)
             contact_path = strips_dir / f"shot-{sample_index:03d}-mid.jpg"
             shutil.copyfile(strip_frames[1], contact_path)
-            contact_frames.append(contact_path)
             write_three_frame_strip(strip_frames, strips_dir / f"shot-{sample_index:03d}.jpg")
-            frame_records.append({
+            return contact_path, {
                 "shotNumber": shot_index + 1,
                 "contactFrame": f"strips/{contact_path.name}",
                 "strip": f"strips/shot-{sample_index:03d}.jpg",
                 "timesSeconds": [round(value, 3) for value in positions],
-            })
+            }
+
+        with ThreadPoolExecutor(max_workers=PARALLEL_SHOTS) as pool:
+            evidence = list(pool.map(shot_evidence, range(1, len(indices) + 1), indices))
+        contact_frames = [contact for contact, _record in evidence]
+        frame_records = [record for _contact, record in evidence]
         write_contact_sheet(contact_frames, output_dir / "contact-sheet.jpg")
     return {
         "contactSheet": "contact-sheet.jpg",

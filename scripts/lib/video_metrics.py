@@ -13,8 +13,9 @@ SAMPLE_FPS = 10
 
 
 def run_ffmpeg(args: list[str], timeout: int = 300) -> str:
+    # -nostdin: ffmpeg would otherwise read the caller's terminal or the rest of a shell loop.
     result = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", *args],
+        ["ffmpeg", "-hide_banner", "-nostats", "-nostdin", *args],
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -31,7 +32,11 @@ def probe_video(path: str | Path) -> dict:
     )
     data = json.loads(result.stdout)
     streams = data.get("streams", [])
-    video = next((stream for stream in streams if stream.get("codec_type") == "video"), {})
+    # An embedded cover image is also a "video" stream, but there is nothing to watch.
+    video = next((
+        stream for stream in streams
+        if stream.get("codec_type") == "video" and not stream.get("disposition", {}).get("attached_pic")
+    ), {})
     audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), None)
     rate = video.get("avg_frame_rate") or video.get("r_frame_rate") or "0/1"
     try:
@@ -55,20 +60,6 @@ def probe_video(path: str | Path) -> dict:
     }
 
 
-def probe_basic(path: str | Path) -> tuple[float, bool, list[str]]:
-    def query(entries: str, stream: str | None = None) -> str:
-        command = ["ffprobe", "-v", "error"]
-        if stream:
-            command += ["-select_streams", stream]
-        command += ["-show_entries", entries, "-of", "csv=p=0", str(path)]
-        return subprocess.run(command, capture_output=True, text=True).stdout.strip()
-
-    duration = float(query("format=duration") or 0)
-    has_audio = bool(query("stream=codec_type", "a:0"))
-    dimensions = query("stream=width,height,r_frame_rate", "v:0").split(",")
-    return duration, has_audio, dimensions
-
-
 def intervals(times: list[float], step: float, minimum: float) -> list[tuple[float, float]]:
     """Group adjacent sampled times and discard intervals shorter than minimum."""
     groups: list[tuple[float, float]] = []
@@ -86,55 +77,102 @@ def intervals(times: list[float], step: float, minimum: float) -> list[tuple[flo
     return [(a, b + step) for a, b in groups if b + step - a >= minimum - 1e-9]
 
 
-def frozen_spans(path: str | Path, threshold: float) -> tuple[list[tuple[float, float]], float]:
-    filt = (
-        f"fps={SAMPLE_FPS},scale=320:-1,format=gray,tblend=all_mode=difference,"
-        "signalstats,metadata=print:key=lavfi.signalstats.YAVG"
-    )
-    output = run_ffmpeg(["-i", str(path), "-vf", filt, "-an", "-f", "null", "-"])
-    values = [float(value) for value in re.findall(r"YAVG=([0-9.]+)", output)]
+MOTION_FILTER = (
+    f"fps={SAMPLE_FPS},scale=320:-1,format=gray,tblend=all_mode=difference,"
+    "signalstats,metadata=print:key=lavfi.signalstats.YAVG"
+)
+
+
+def _scene_filter(floor: float) -> str:
+    # The filter scores every frame against the previous one, so one pass serves every threshold above the floor.
+    return f"select='gt(scene,{floor})',metadata=print:key=lavfi.scene_score"
+
+
+def _split_pass(path: str | Path, *filters: str) -> str:
+    """Decode the video once and run several independent filter chains on it."""
+    labels = "".join(f"[in{index}]" for index in range(len(filters)))
+    graph = [f"[0:v:0]split={len(filters)}{labels}"]
+    outputs: list[str] = []
+    for index, chain in enumerate(filters):
+        graph.append(f"[in{index}]{chain}[out{index}]")
+        outputs += ["-map", f"[out{index}]", "-f", "null", "-"]
+    return run_ffmpeg(["-i", str(path), "-filter_complex", ";".join(graph), *outputs])
+
+
+def _tagged_values(output: str, key: str) -> list[tuple[float, float]]:
+    """Read (pts_time, value) pairs printed by FFmpeg's metadata filter."""
+    # Each filter instance prints its own time line first; parallel chains may interleave.
+    times: dict[str, float] = {}
+    samples: list[tuple[float, float]] = []
+    for line in output.splitlines():
+        instance, _, text = line.partition("] ")
+        if "pts_time:" in text:
+            match = re.search(r"pts_time:([0-9]+(?:\.[0-9]+)?)", text)
+            if match:
+                times[instance] = float(match.group(1))
+        elif text.startswith(f"{key}=") and instance in times:
+            samples.append((times[instance], float(text.split("=", 1)[1])))
+    return samples
+
+
+def _cuts_above(scores: list[tuple[float, float]], threshold: float) -> list[float]:
+    return sorted({timestamp for timestamp, score in scores if score > threshold and timestamp > 1e-6})
+
+
+def still_and_black_spans(
+    path: str | Path, threshold: float
+) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """Nearly frozen spans (luma change below threshold at 10 fps) and black spans, from one decode."""
+    output = _split_pass(path, MOTION_FILTER, "blackdetect=d=0.1:pix_th=0.10")
     step = 1 / SAMPLE_FPS
-    times = [index * step for index, value in enumerate(values) if index > 0 and value < threshold]
-    return intervals(times, step, 2 * step), len(values) * step
-
-
-def black_spans(path: str | Path) -> list[tuple[float, float]]:
-    output = run_ffmpeg(["-i", str(path), "-vf", "blackdetect=d=0.1:pix_th=0.10", "-an", "-f", "null", "-"])
-    return [
+    values = [value for _timestamp, value in _tagged_values(output, "lavfi.signalstats.YAVG")]
+    still = [index * step for index, value in enumerate(values) if index > 0 and value < threshold]
+    black = [
         (float(start), float(end))
         for start, end in re.findall(r"black_start:([0-9.]+) black_end:([0-9.]+)", output)
     ]
+    return intervals(still, step, 2 * step), black
 
 
-def audio_measurements(path: str | Path) -> dict:
-    output = run_ffmpeg(["-i", str(path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"])
+def _audio_pass(path: str | Path) -> tuple[dict, list[tuple[float, float, float]], list[tuple[float, float]]]:
+    """Loudness summary, (time, momentary, short-term) samples and silences, from one decode."""
+    graph = (
+        "[0:a:0]asplit=2[loudness][silence];[loudness]ebur128=peak=true[a];"
+        "[silence]silencedetect=noise=-50dB:d=0.5[b]"
+    )
+    output = run_ffmpeg([
+        "-i", str(path), "-filter_complex", graph, "-map", "[a]", "-f", "null", "-", "-map", "[b]", "-f", "null", "-",
+    ])
     summary = output[output.rfind("Summary:"):]
 
     def number(pattern: str) -> float | None:
         match = re.search(pattern, summary)
         return float(match.group(1)) if match else None
 
-    samples: list[tuple[float, float, float]] = []
-    for time_text, momentary_text, short_text in re.findall(
-        r"t:\s*([0-9.]+).*?\bM:\s*(-?[0-9.]+)\s+S:\s*(-?[0-9.]+)", output
-    ):
-        samples.append((float(time_text), float(momentary_text), float(short_text)))
+    levels = {
+        "integratedLufs": number(r"I:\s+(-?[0-9.]+) LUFS"),
+        "loudnessRangeLu": number(r"LRA:\s+([0-9.]+) LU"),
+        "truePeakDbfs": number(r"Peak:\s+(-?[0-9.]+) dBFS"),
+    }
+    samples = [
+        (float(timestamp), float(momentary), float(short))
+        for timestamp, momentary, short in re.findall(
+            r"t:\s*([0-9.]+).*?\bM:\s*(-?[0-9.]+)\s+S:\s*(-?[0-9.]+)", output
+        )
+    ]
+    silences = [
+        (float(start), float(end))
+        for start, end in re.findall(r"silence_start: ([0-9.]+).*?silence_end: ([0-9.]+)", output, re.S)
+    ]
+    return levels, samples, silences
 
+
+def audio_measurements(path: str | Path) -> dict:
+    levels, samples, silences = _audio_pass(path)
     per_second: dict[int, list[float]] = {}
     for timestamp, momentary, _short in samples:
         if momentary > -70:
             per_second.setdefault(int(timestamp), []).append(momentary)
-    loudness_curve = {
-        str(second): round(mean(values), 3)
-        for second, values in sorted(per_second.items())
-    }
-
-    silences = run_ffmpeg(["-i", str(path), "-af", "silencedetect=noise=-50dB:d=0.5", "-vn", "-f", "null", "-"])
-    silence_spans = [
-        {"startSeconds": float(start), "endSeconds": float(end)}
-        for start, end in re.findall(r"silence_start: ([0-9.]+).*?silence_end: ([0-9.]+)", silences, re.S)
-    ]
-
     onsets: list[float] = []
     previous = None
     for timestamp, momentary, _short in samples:
@@ -142,52 +180,29 @@ def audio_measurements(path: str | Path) -> dict:
             if not onsets or timestamp - onsets[-1] >= 0.25:
                 onsets.append(round(timestamp, 3))
         previous = momentary
-
     return {
-        "integratedLufs": number(r"I:\s+(-?[0-9.]+) LUFS"),
-        "loudnessRangeLu": number(r"LRA:\s+([0-9.]+) LU"),
-        "truePeakDbfs": number(r"Peak:\s+(-?[0-9.]+) dBFS"),
-        "loudnessBySecond": loudness_curve,
-        "silences": silence_spans,
+        **levels,
+        "loudnessBySecond": {str(second): round(mean(values), 3) for second, values in sorted(per_second.items())},
+        "silences": [{"startSeconds": start, "endSeconds": end} for start, end in silences],
         "energyOnsetsSeconds": onsets,
         "onsetMethod": "ebur128 momentary rise of at least 4 LU, separated by 250 ms",
     }
 
 
-def qa_audio_legacy(path: str | Path) -> dict:
-    """Return the legacy QA shape while keeping its existing Spanish CLI output."""
-    output = run_ffmpeg(["-i", str(path), "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"])
-    summary = output[output.rfind("Summary:"):]
-
-    def number(pattern: str) -> float | None:
-        match = re.search(pattern, summary)
-        return float(match.group(1)) if match else None
-
-    short_term: dict[int, float] = {}
-    for timestamp, short in re.findall(r"t:\s*([0-9.]+)\s.*?S:\s*(-?[0-9.]+)", output):
-        second = int(float(timestamp))
-        if float(short) > -70:
-            short_term[second] = float(short)
-    silences = run_ffmpeg(["-i", str(path), "-af", "silencedetect=noise=-50dB:d=0.5", "-vn", "-f", "null", "-"])
-    silence_spans = [
-        (float(start), float(end))
-        for start, end in re.findall(r"silence_start: ([0-9.]+).*?silence_end: ([0-9.]+)", silences, re.S)
-    ]
+def qa_audio(path: str | Path) -> dict:
+    """The same pass for QA, with the last short-term value of each second instead of the momentary mean."""
+    levels, samples, silences = _audio_pass(path)
     return {
-        "I": number(r"I:\s+(-?[0-9.]+) LUFS"),
-        "LRA": number(r"LRA:\s+([0-9.]+) LU"),
-        "TP": number(r"Peak:\s+(-?[0-9.]+) dBFS"),
-        "cortos": short_term,
-        "silencios": silence_spans,
+        **levels,
+        "shortTermBySecond": {int(timestamp): short for timestamp, _momentary, short in samples if short > -70},
+        "silences": silences,
     }
 
 
 def cut_events(path: str | Path, threshold: float) -> list[float]:
     """Read FFmpeg's deterministic scene score and return candidate cut times."""
-    filt = f"select='gt(scene,{threshold})',showinfo"
-    output = run_ffmpeg(["-i", str(path), "-vf", filt, "-an", "-f", "null", "-"])
-    times = [float(value) for value in re.findall(r"pts_time:([0-9]+(?:\.[0-9]+)?)", output)]
-    return sorted({timestamp for timestamp in times if timestamp > 1e-6})
+    output = run_ffmpeg(["-i", str(path), "-vf", _scene_filter(threshold), "-an", "-f", "null", "-"])
+    return _cuts_above(_tagged_values(output, "lavfi.scene_score"), threshold)
 
 
 def merge_adjacent_cut_events(times: list[float], frame_rate: float) -> list[float]:
@@ -207,22 +222,8 @@ def merge_adjacent_cut_events(times: list[float], frame_rate: float) -> list[flo
 
 
 def motion_samples(path: str | Path) -> list[tuple[float, float]]:
-    filt = (
-        f"fps={SAMPLE_FPS},scale=320:-1,format=gray,tblend=all_mode=difference,"
-        "signalstats,metadata=print:key=lavfi.signalstats.YAVG"
-    )
-    output = run_ffmpeg(["-i", str(path), "-vf", filt, "-an", "-f", "null", "-"])
-    frame_times: list[float] = []
-    samples: list[tuple[float, float]] = []
-    for line in output.splitlines():
-        if line.startswith("[Parsed_metadata_") and "pts_time:" in line:
-            match = re.search(r"pts_time:([0-9]+(?:\.[0-9]+)?)", line)
-            if match:
-                frame_times.append(float(match.group(1)))
-        value_match = re.search(r"lavfi.signalstats.YAVG=([0-9.]+)", line)
-        if value_match and frame_times:
-            samples.append((frame_times[-1], float(value_match.group(1))))
-    return samples
+    output = run_ffmpeg(["-i", str(path), "-vf", MOTION_FILTER, "-an", "-f", "null", "-"])
+    return _tagged_values(output, "lavfi.signalstats.YAVG")
 
 
 def average_motion(samples: list[tuple[float, float]], start: float, end: float) -> float | None:
@@ -274,12 +275,14 @@ def cut_profile(
 def analyze_video(path: str | Path, thresholds: tuple[float, ...] = (0.30, 0.15, 0.08)) -> dict:
     probe = probe_video(path)
     duration = float(probe.get("durationSeconds") or 0)
-    motion = motion_samples(path)
+    measured = _split_pass(path, MOTION_FILTER, _scene_filter(min(thresholds)))
+    motion = _tagged_values(measured, "lavfi.signalstats.YAVG")
+    scores = _tagged_values(measured, "lavfi.scene_score")
     frame_rate = float(probe.get("frameRate") or 25.0)
     cuts = {}
     cut_events_by_threshold = {}
     for threshold in thresholds:
-        events = merge_adjacent_cut_events(cut_events(path, threshold), frame_rate)
+        events = merge_adjacent_cut_events(_cuts_above(scores, threshold), frame_rate)
         cut_events_by_threshold[f"{threshold:.2f}"] = events
         cuts[f"{threshold:.2f}"] = cut_profile(duration, events, motion)
 
@@ -304,8 +307,6 @@ def analyze_video(path: str | Path, thresholds: tuple[float, ...] = (0.30, 0.15,
             "totalCuts": len(selected_cuts),
             "share": round(near / len(selected_cuts), 4) if selected_cuts else None,
         }
-        audio.pop("onsetMethod", None)
-        audio["onsetMethod"] = "ebur128 momentary rise of at least 4 LU, separated by 250 ms"
 
     return {
         "schemaVersion": 2,

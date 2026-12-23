@@ -16,47 +16,11 @@ ver docs/upstream/motion-video-kit.md.
 """
 import argparse
 import json
-import re
 import shutil
 import subprocess
 import sys
 
 import video_metrics as metrics
-
-FPS_MUESTREO = 10
-
-
-def ffmpeg(args):
-    return metrics.run_ffmpeg(args)
-
-
-def sonda(ruta):
-    def q(entradas, flujo=None):
-        cmd = ["ffprobe", "-v", "error"]
-        if flujo:
-            cmd += ["-select_streams", flujo]
-        cmd += ["-show_entries", entradas, "-of", "csv=p=0", ruta]
-        return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
-    dur = float(q("format=duration") or 0)
-    tiene_audio = bool(q("stream=codec_type", "a:0"))
-    wh = q("stream=width,height,r_frame_rate", "v:0").split(",")
-    return dur, tiene_audio, wh
-
-
-def intervalos(tiempos, paso, minimo):
-    return metrics.intervals(tiempos, paso, minimo)
-
-
-def congelados(ruta, umbral):
-    return metrics.frozen_spans(ruta, umbral)
-
-
-def negros(ruta):
-    return metrics.black_spans(ruta)
-
-
-def audio(ruta):
-    return metrics.qa_audio_legacy(ruta)
 
 
 def rango(a, b):
@@ -74,16 +38,22 @@ def main():
     a = ap.parse_args()
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         sys.exit("Falta ffmpeg/ffprobe")
-    dur, tiene_audio, wh = sonda(a.video)
+    try:
+        sonda = metrics.probe_video(a.video)
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"No se puede leer {a.video}: {(error.stderr or '').strip()[-300:]}")
+    if not sonda["width"]:
+        sys.exit(f"{a.video} no tiene pista de vídeo: no hay render que medir")
+    dur, tiene_audio = sonda["durationSeconds"] or 0.0, sonda["audio"] is not None
     avisos = 0
     if not a.json:
-        print(f"{a.video} · {dur:.1f} s · {'x'.join(wh[:2])} · {'con audio' if tiene_audio else 'sin audio'}\n")
+        print(f"{a.video} · {dur:.1f} s · {sonda['width']}x{sonda['height']} · {'con audio' if tiene_audio else 'sin audio'}\n")
 
     warnings = []
     image_report = {}
     if not a.json:
         print("IMAGEN")
-    quietos, _ = congelados(a.video, a.congelado)
+    quietos, neg = metrics.still_and_black_spans(a.video, a.congelado)
     total = sum(b - a_ for a_, b in quietos)
     largos = [(i, f) for i, f in quietos if f - i > a.max_congelado + 1e-9]
     image_report = {
@@ -103,7 +73,6 @@ def main():
         if not a.json:
             print(f"  ⚠ {len(largos)} tramo(s) más largos que {a.max_congelado} s: mira si es una lectura intencional "
                   "o falta movimiento (un empuje lento del 3–5 % basta para mantenerlo vivo)")
-    neg = negros(a.video)
     image_report["blackSpans"] = [{"startSeconds": round(i, 3), "endSeconds": round(f, 3)} for i, f in neg]
     if neg:
         if not a.json:
@@ -119,43 +88,43 @@ def main():
             print("  ℹ sin pista de audio")
         audio_report = None
     else:
-        m = audio(a.video)
-        ok_lufs = m["I"] is not None and abs(m["I"] - a.lufs) <= 1.5
+        m = metrics.qa_audio(a.video)
+        ok_lufs = m["integratedLufs"] is not None and abs(m["integratedLufs"] - a.lufs) <= 1.5
         if not a.json:
-            print(f"  {'✓' if ok_lufs else '⚠'} integrada {m['I']} LUFS (objetivo {a.lufs} ± 1.5)")
+            print(f"  {'✓' if ok_lufs else '⚠'} integrada {m['integratedLufs']} LUFS (objetivo {a.lufs} ± 1.5)")
         avisos += 0 if ok_lufs else 1
-        ok_tp = m["TP"] is not None and m["TP"] <= -1.0
+        ok_tp = m["truePeakDbfs"] is not None and m["truePeakDbfs"] <= -1.0
         if not a.json:
-            print(f"  {'✓' if ok_tp else '⚠'} pico real {m['TP']} dBFS (máximo −1.0)")
+            print(f"  {'✓' if ok_tp else '⚠'} pico real {m['truePeakDbfs']} dBFS (máximo −1.0)")
         avisos += 0 if ok_tp else 1
-        plana = m["LRA"] is not None and m["LRA"] < 1.0
+        plana = m["loudnessRangeLu"] is not None and m["loudnessRangeLu"] < 1.0
         if not a.json:
-            print(f"  {'ℹ' if plana else '✓'} rango {m['LRA']} LU" + (" · mezcla plana: sin dinámica entre escenas (puede ser intencional)" if plana else ""))
-        if m["cortos"]:
-            vs = list(m["cortos"].values())
+            print(f"  {'ℹ' if plana else '✓'} rango {m['loudnessRangeLu']} LU" + (" · mezcla plana: sin dinámica entre escenas (puede ser intencional)" if plana else ""))
+        if m["shortTermBySecond"]:
+            vs = list(m["shortTermBySecond"].values())
             if not a.json:
                 print(f"  ℹ corto plazo por segundo: mín {min(vs):.1f} · máx {max(vs):.1f} LUFS")
-        if m["silencios"]:
+        if m["silences"]:
             warnings.append("Long audio silences need a listening review.")
             if not a.json:
-                print(f"  ⚠ silencios (< −50 dB, ≥ 0.5 s): {', '.join(rango(i, f) for i, f in m['silencios'])}")
+                print(f"  ⚠ silencios (< −50 dB, ≥ 0.5 s): {', '.join(rango(i, f) for i, f in m['silences'])}")
             avisos += 1
         else:
             if not a.json:
                 print("  ✓ sin silencios largos")
         audio_report = {
-            "integratedLufs": m["I"],
-            "loudnessRangeLu": m["LRA"],
-            "truePeakDbfs": m["TP"],
-            "loudnessBySecond": {str(k): round(v, 3) for k, v in m["cortos"].items()},
-            "silences": [{"startSeconds": round(i, 3), "endSeconds": round(f, 3)} for i, f in m["silencios"]],
+            "integratedLufs": m["integratedLufs"],
+            "loudnessRangeLu": m["loudnessRangeLu"],
+            "truePeakDbfs": m["truePeakDbfs"],
+            "loudnessBySecond": {str(k): round(v, 3) for k, v in m["shortTermBySecond"].items()},
+            "silences": [{"startSeconds": round(i, 3), "endSeconds": round(f, 3)} for i, f in m["silences"]],
             "checks": {"loudnessWithinTarget": ok_lufs, "truePeakAtOrBelowMinus1Dbfs": ok_tp},
         }
 
     if a.json:
         print(json.dumps({
             "schemaVersion": 1,
-            "video": {"path": a.video, "durationSeconds": round(dur, 3), "width": wh[0], "height": wh[1], "hasAudio": tiene_audio},
+            "video": {"path": a.video, "durationSeconds": round(dur, 3), "width": str(sonda["width"]), "height": str(sonda["height"]), "hasAudio": tiene_audio},
             "image": image_report,
             "audio": audio_report,
             "warningCount": avisos,

@@ -6,14 +6,12 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import test from "node:test";
-import { rutaChrome } from "./lib/browser.mjs";
+import { abrir } from "./lib/browser.mjs";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
-const requireHyperframes = createRequire(require.resolve("hyperframes/package.json"));
 const rough = require("roughjs/bundled/rough.cjs.js");
 const Matter = require("matter-js");
-const puppeteer = requireHyperframes("puppeteer-core");
 
 function cargarMAFIA({ gsap = { set() {} } } = {}) {
   const window = { MAFIA: {}, rough, Matter };
@@ -233,12 +231,7 @@ test("fx pixelar renderiza píxeles seek-safe y restaura el estado real del canv
   });
   let browser;
   try {
-    const chromePath = rutaChrome();
-    browser = await puppeteer.launch({
-      executablePath: chromePath,
-      headless: true,
-      args: ["--no-sandbox", "--disable-setuid-sandbox"],
-    });
+    browser = await abrir();
     const page = await browser.newPage();
     const port = servidor.address().port;
     await page.goto(`http://localhost:${port}/`);

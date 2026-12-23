@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { retargetStudioReferences } from "../lib/project-paths.mjs";
 
@@ -14,9 +14,10 @@ const report = { ok: false, lint: { findings: [{ severity: "error", code: "fixtu
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ctv check spaces-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const file of ["in-project.mjs", "render-version-ledger.mjs", "lib/render-pipeline.mjs", "lib/project-paths.mjs", "lib/scene-times.mjs", "lib/review-core.mjs", "lib/check_summary.py", ...(bashAvailable ? ["en-proyecto.sh"] : [])]) {
+  for (const file of ["in-project.mjs", "render-version-ledger.mjs", "lib/render-pipeline.mjs", "lib/project-paths.mjs", "lib/scene-times.mjs", "lib/review-core.mjs", "lib/check_summary.py", "lib/python.mjs", "lib/pose-evidence.mjs", ...(bashAvailable ? ["en-proyecto.sh"] : [])]) {
     const dest = path.join(root, "scripts", file); fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(path.join(ROOT, "scripts", file), dest);
   }
+  fs.writeFileSync(path.join(root, "package.json"), "{}");
   const project = path.join(root, "proyectos", "film with spaces");
   fs.mkdirSync(project, { recursive: true }); fs.writeFileSync(path.join(project, "index.html"), "fixture");
   const hf = path.join(root, "node_modules/hyperframes/bin/hyperframes.mjs");
@@ -70,6 +71,44 @@ for (const wrapper of wrappers) {
   });
 }
 
+
+// Sonda de mentira: PROBE dice qué midió; `motion` sigue siendo la sección de HyperFrames.
+function withProbe(f) {
+  fs.writeFileSync(path.join(f.root, "scripts/lib/motion-probe.mjs"), "export const runProbe = () => ({ ok: JSON.parse(process.env.PROBE), lines: ['fixture'], samples: 3 });\nexport const renderVerdictLines = () => [];\n");
+  return () => JSON.parse(fs.readFileSync(path.join(f.project, "renders/check.json"), "utf8"));
+}
+const passing = { ...report, ok: true, motion: { ok: true, errorCount: 0, findings: [] } };
+
+test("the motion probe keeps its own section and fails the check on its own", t => {
+  const f = fixture(t); const saved = withProbe(f);
+  const r = f.run("node", ["--json"], { PROBE: "false", REPORT: JSON.stringify(passing) });
+  assert.equal(r.status, 1, r.stderr);
+  assert.deepEqual(saved().motion, passing.motion);
+  assert.equal(saved().motionProbe.ok, false); assert.equal(saved().ok, false); assert.equal(saved().studio, undefined);
+  assert.deepEqual(JSON.parse(r.stdout), saved());
+});
+
+test("only a complete check that passed records which sources it covers", async t => {
+  const f = fixture(t); const saved = withProbe(f); const env = { PROBE: "true", REPORT: JSON.stringify(passing) };
+  const { projectDigest } = await import(pathToFileURL(path.join(f.root, "scripts/lib/pose-evidence.mjs")));
+  assert.equal(f.run("node", [], env).status, 0);
+  assert.equal(saved().studio.sources, await projectDigest(f.project));
+  fs.writeFileSync(path.join(f.project, "index.html"), "changed");
+  assert.notEqual(saved().studio.sources, await projectDigest(f.project));
+  // Cambiar la validación también caduca un check aprobado, aunque el proyecto siga igual.
+  for (const file of ["scripts/in-project.mjs", "scripts/lib/motion-probe.mjs", "scripts/lib/check_summary.py", "scripts/lib/review-core.mjs", "node_modules/hyperframes/package.json"]) {
+    const target = path.join(f.root, file); const before = await projectDigest(f.project);
+    const original = fs.existsSync(target) ? fs.readFileSync(target) : null;
+    fs.writeFileSync(target, `${original ?? ""}\n`);
+    assert.notEqual(await projectDigest(f.project), before, file);
+    if (original) fs.writeFileSync(target, original); else fs.rmSync(target);
+    assert.equal(await projectDigest(f.project), before, file);
+  }
+  for (const [args, extra] of [[["--sin-movimiento"], {}], [["--at", "1"], {}], [[], { EXIT: "2" }], [[], { PROBE: "null" }]]) {
+    f.run("node", args, { ...env, ...extra });
+    assert.equal(saved().studio, undefined, JSON.stringify([args, extra]));
+  }
+});
 
 test("Desktop legacy Bash runner preserves absolute render project, note and exit status", { skip: !bashAvailable }, t => {
   const f = fixture(t);

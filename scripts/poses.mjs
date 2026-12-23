@@ -140,8 +140,8 @@ async function capture(projectDir, args) {
   }
   const inputsBefore = roundPaths ? await hashStoryboardInputs(projectDir) : null;
 
-  run(process.execPath, [HF,
-    "snapshot", "--at", shots.map(shot => shot.seconds).join(","), "--no-end", "--describe", "false",
+  run(process.execPath, [
+    HF, "snapshot", "--at", shots.map(shot => shot.seconds).join(","), "--no-end", "--describe", "false",
     "--timeout", "20000", "-o", rawDir, ".",
   ], projectDir);
 

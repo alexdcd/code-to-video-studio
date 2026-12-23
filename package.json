@@ -39,7 +39,9 @@
     "poses": "node scripts/poses.mjs",
     "status": "node scripts/project-status.mjs",
     "sfx:catalog": "node scripts/sfx-catalog.mjs",
-    "audio:visual": "node scripts/audio-tools.mjs visual"
+    "audio:visual": "node scripts/audio-tools.mjs visual",
+    "broll": "node tools/broll/cli.mjs",
+    "broll:test": "node --test tools/broll/tests/*.test.mjs"
   },
   "dependencies": {
     "gsap": "3.15.0",

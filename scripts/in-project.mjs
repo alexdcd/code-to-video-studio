@@ -4,6 +4,8 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { renderProject } from "./lib/render-pipeline.mjs";
 import { resolveProjectPath, resolveProjectsRoot } from "./lib/project-paths.mjs";
+import { projectDigest } from "./lib/pose-evidence.mjs";
+import { PYTHON } from "./lib/python.mjs";
 import { readSceneTimes, checkTimes } from "./lib/scene-times.mjs";
 // La sonda de movimiento y la medición del render son opcionales: sin el módulo, check y render funcionan como siempre.
 const gate = await import("./lib/motion-probe.mjs").catch(() => null);
@@ -12,20 +14,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const hyperframesEntry = path.join(ROOT, "node_modules", "hyperframes", "bin", "hyperframes.mjs");
 
 // Sonda de movimiento (pantalla vacía y tramos quietos) antes del render; `--sin-movimiento` la omite.
-function motion(dir, duration, reportFile, quiet) {
-  if (!duration) return true;
+// Se guarda como `motionProbe`: `motion` es la sección de HyperFrames, con sus propios fallos.
+function motion(dir, duration, report, quiet) {
   const result = gate.runProbe(dir, { hyperframesEntry, duration });
   if (!quiet) console.log(`\nMovimiento\n${result.lines.map(line => `  ${line}`).join("\n")}`);
-  try {
-    const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
-    report.motion = { ok: result.ok, samples: result.samples ?? 0, stepSeconds: result.stepSeconds ?? null, empty: result.empty ?? [], static: result.static ?? [], accepted: result.accepted ?? 0 };
-    if (result.ok === false) report.ok = false;
-    fs.writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`, "utf8");
-  } catch { /* The printed verdict and the exit code still stand. */ }
-  return result.ok !== false;
+  report.motionProbe = { ok: result.ok, samples: result.samples ?? 0, stepSeconds: result.stepSeconds ?? null, empty: result.empty ?? [], static: result.static ?? [], accepted: result.accepted ?? 0 };
+  if (result.ok === false) report.ok = false;
+  return result.ok;
 }
 
-function check(dir, rest) {
+async function check(dir, rest) {
+  const sources = rest.every(arg => arg === "--json") ? await projectDigest(dir) : null;
   const skipMotion = !gate || rest.includes("--sin-movimiento");
   rest = rest.filter(arg => arg !== "--sin-movimiento");
   const has = flag => rest.some(arg => arg === flag || arg.startsWith(`${flag}=`));
@@ -57,22 +56,27 @@ function check(dir, rest) {
       });
     } finally { fs.closeSync(fd); }
     const output = fs.readFileSync(reportPath, "utf8");
-    if (json) process.stdout.write(output);
-    let report;
-    try { report = JSON.parse(output); } catch { /* Preserve the last valid report. */ }
-    if (report !== undefined) {
-      fs.renameSync(reportPath, path.join(renders, "check.json"));
-      if (!json) {
-        console.log(`◆  Checking ${path.basename(dir)}`);
-        const python = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
-        const summary = spawnSync(python, ["-X", "utf8", path.join(ROOT, "scripts/lib/check_summary.py"), path.join(renders, "check.json")], { stdio: "inherit", shell: false });
-        if (summary.error) console.error(summary.error.message);
-        if (summary.status !== 0) return result.status || 1;
-      }
-    } else if (!json) process.stdout.write(output);
     if (result.error) console.error(result.error.message);
-    if (report !== undefined && !skipMotion && !motion(dir, duration, path.join(renders, "check.json"), json)) return result.status || 1;
-    return result.status ?? 1;
+    let report;
+    try { report = JSON.parse(output); } catch {
+      process.stdout.write(output); // Preserve the last valid report.
+      return result.status ?? 1;
+    }
+    const saved = path.join(renders, "check.json");
+    fs.renameSync(reportPath, saved);
+    if (!json) {
+      console.log(`◆  Checking ${path.basename(dir)}`);
+      const summary = spawnSync(PYTHON, ["-X", "utf8", path.join(ROOT, "scripts/lib/check_summary.py"), saved], { stdio: "inherit", shell: false });
+      if (summary.error) console.error(summary.error.message);
+      if (summary.status !== 0) return result.status || 1;
+    }
+    const probed = !skipMotion && duration ? motion(dir, duration, report, json) : null;
+    const exit = probed === false ? result.status || 1 : result.status ?? 1;
+    if (json) process.stdout.write(report.motionProbe ? `${JSON.stringify(report, null, 2)}\n` : output);
+    // Solo un check completo (sin opciones y con la sonda medida) y sin fallos puede servirle después a review.
+    if (exit === 0 && sources && (!gate || probed !== null)) report.studio = { sources };
+    if (report.motionProbe || report.studio) fs.writeFileSync(saved, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    return exit;
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 }
 
@@ -86,8 +90,7 @@ function checkVerdict(dir) {
 // Veredicto medido del MP4 recién renderizado, en pocas líneas: lo que hay que resolver ANTES de enseñarlo.
 function renderVerdict(dir, done) {
   if (!gate || !done.redes) return;
-  const python = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
-  const qa = spawnSync(python, ["-X", "utf8", path.join(ROOT, "scripts/lib/qa-video.py"), done.redes, "--json"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  const qa = spawnSync(PYTHON, ["-X", "utf8", path.join(ROOT, "scripts/lib/qa-video.py"), done.redes, "--json"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
   let report;
   try { report = JSON.parse(qa.stdout); } catch { return; }
   const lines = gate.renderVerdictLines(report);
@@ -110,7 +113,7 @@ try {
   }
   const dir = resolveProjectPath(project, { studioRoot: ROOT });
   if (!fs.existsSync(hyperframesEntry)) throw new Error("HyperFrames not installed. Run pnpm install.");
-  if (action === "check") process.exitCode = check(dir, rest);
+  if (action === "check") process.exitCode = await check(dir, rest);
   else if (action === "render") {
     const note = rest.length && !rest[0].startsWith("-") ? rest.shift() : "";
     const forced = rest.includes("--forzar");

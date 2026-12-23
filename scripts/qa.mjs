@@ -1,18 +1,6 @@
 #!/usr/bin/env node
-import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+// Control de calidad medible de un render: tramos quietos, negros, sonoridad, pico y silencios.
+// Uso: pnpm run qa <video.mp4> [--lufs -14] [--congelado 0.35] [--max-congelado 0.6] [--estricto] [--json]
+import { runLibScript } from "./lib/python.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SCRIPT = path.join(ROOT, "scripts", "lib", "qa-video.py");
-const python = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
-const result = spawnSync(python, [SCRIPT, ...process.argv.slice(2)], {
-  stdio: "inherit",
-  env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
-});
-if (result.error) {
-  console.error(`Could not start Python (${python}): ${result.error.message}`);
-  process.exitCode = 1;
-} else {
-  process.exitCode = result.status ?? 1;
-}
+runLibScript("qa-video.py");

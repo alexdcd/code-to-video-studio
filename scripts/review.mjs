@@ -6,22 +6,23 @@ import { fileURLToPath } from "node:url";
 import {
   collectBlockers,
   assessSceneOpening,
-  declaredAudioFromBrief,
+  briefAudio,
   findMissingAssets,
   parseBriefAuthoring,
   parseBriefReference,
   parseStoryboardSubtitles, parseStoryboardDensity, DENSITY_SECONDS,
   parseStoryboardTiming,
   sceneRows,
+  storyboardBeatCuts,
   transitionSampleOffsets,
 } from "./lib/review-core.mjs";
 import { resolveProjectFilePath, resolveProjectPath } from "./lib/project-paths.mjs";
-import { normalizeRound, storyboardRoundPaths, verifyRoundEvidence } from "./lib/pose-evidence.mjs";
+import { normalizeRound, projectDigest, storyboardRoundPaths, verifyRoundEvidence } from "./lib/pose-evidence.mjs";
+import { PYTHON } from "./lib/python.mjs";
 import { readSceneTimes } from "./lib/scene-times.mjs";
 
-const PYTHON = process.env.PYTHON?.trim() || (process.platform === "win32" ? "python" : "python3");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EN_PROJECT = path.join(ROOT, "scripts", "in-project.mjs");
+const IN_PROJECT = path.join(ROOT, "scripts", "in-project.mjs");
 const ANALYZE = path.join(ROOT, "scripts", "analyze.mjs");
 const QA_VIDEO = path.join(ROOT, "scripts", "lib", "qa-video.py");
 const REVIEW_FPS = 10;
@@ -172,7 +173,7 @@ This report is a review template. A successful capture does not mean the images 
 
 - Planned rhythm: ${timingSummary}
 - Subtitles: ${subtitles.status === "measured" ? `${subtitles.withSubtitles} rows with, ${subtitles.withoutSubtitles} without (hidden ranges: ${JSON.stringify(subtitles.hideRanges)})` : "no «Subtítulo» column"}${subtitles.warning ? ` — WARNING: ${subtitles.warning}` : ""}
-- Long scenes: ${thin.length ? `WARNING: ${thin.map(item => `${item.label || "row"} lasts ${item.seconds.toFixed(0)} s with ${item.moments} dated moment(s)`).join("; ")}. Write what changes on screen about every ${DENSITY_SECONDS} s (with its second) before animating, or the scene will sit still.` : "every scene over 10 s dates a change at least every 8 s or so."}
+- Long scenes: ${thin.length ? `WARNING: ${thin.map(item => `${item.label || "row"} lasts ${item.seconds.toFixed(0)} s with ${item.moments} dated moment(s)`).join("; ")}. Describe timed visual evolution about every ${DENSITY_SECONDS} s or justify a deliberate hold (plano sostenido); this advisory is not a cut-rate requirement.` : "long-scene timing advisory satisfied."}
 - Style: ${style ? `\`${style}\`` : "unknown (no frontmatter field)"}
 - Reference:
 ${renderReferenceConfig(config, ingredients).split("\n").map(line => `  ${line}`).join("\n")}
@@ -195,7 +196,7 @@ ${rowLines.length ? rowLines.join("\n") : "| unknown | unknown | unknown |"}
 - [ ] Confirm the evidence is FRESH; after source edits, capture the changed composition again before reviewing it.
 - [ ] For each scene, check subject recognition in about one second and at small-screen size, hierarchy, occlusion, cropping, contrast, and safe margins.
 - [ ] Check the storyboard's event, ordered readings, factual relationships, reveal timing, and whether required visual elements are present.
-- [ ] Check continuity only where the brief declares it or a subject recurs; for characters, reuse mafia-ai-character-creator's identity, acting, contact, and continuity rubric.
+- [ ] Review the intended montage (cuts, continuous motion, or hybrid). Check camera, object, and motion continuity where intended, including internal storyboard beats inside a continuous composition; for characters, reuse mafia-ai-character-creator's rubric.
 - [ ] Check pose/action causality, anticipation, result, reaction, hand/object contact, and timing where evidence includes those moments. Use only explicit storyboard times for extra captures.
 - [ ] Follow the selected style's GUIA.md and FRAME.md when present. Do not impose a different style, character requirement, cut rate, or density.
 - [ ] Each kept ingredient has a concrete layout, timing, sound, or motion decision in the storyboard.
@@ -551,15 +552,37 @@ function openingEvidence(render, scenes, durationSeconds) {
   });
 }
 
-function sceneEvidence(projectDir, render, timeline, outputDir) {
+function sceneEvidence(projectDir, render, timeline, outputDir, storyboardIntervals = [], durationSeconds = null) {
   const rows = sceneRows(timeline);
+  const useStoryboardBeats = rows.length === 1 && Array.isArray(storyboardIntervals) && storyboardIntervals.length > 1;
+  const entries = useStoryboardBeats
+    ? storyboardIntervals
+      .filter(item => Number.isFinite(item?.startSeconds) && Number.isFinite(item?.endSeconds) && item.endSeconds > item.startSeconds)
+      .filter(item => !Number.isFinite(durationSeconds) || item.startSeconds < durationSeconds - 0.05)
+      .map((item, index) => {
+        const end = Number.isFinite(durationSeconds) ? Math.min(durationSeconds, item.endSeconds) : item.endSeconds;
+        const slug = String(item.label ?? "").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+        return {
+          id: slug ? `beat-${slug}` : `beat-${index + 1}`,
+          startSeconds: item.startSeconds,
+          endSeconds: end,
+        };
+      })
+    : rows.map((row, index) => ({
+      id: String(row.id ?? `scene-${index + 1}`).replace(/[^A-Za-z0-9_-]/g, "_"),
+      startSeconds: row.absStart ?? row.start,
+      endSeconds: row.absEnd ?? row.end,
+    }));
   const framesDir = path.join(outputDir, "scenes");
   fs.mkdirSync(framesDir, { recursive: true });
-  const evidence = rows.map((row, index) => {
-    const start = row.absStart ?? row.start;
-    const end = row.absEnd ?? row.end;
-    const timestamp = (start + end) / 2;
-    const id = String(row.id ?? `scene-${index + 1}`).replace(/[^A-Za-z0-9_-]/g, "_");
+  const evidence = entries.map((entry, index) => {
+    const start = entry.startSeconds;
+    const end = entry.endSeconds;
+    const rawMidpoint = (start + end) / 2;
+    const timestamp = Number.isFinite(durationSeconds) && durationSeconds > 0.05
+      ? Math.max(0, Math.min(durationSeconds - 0.05, rawMidpoint))
+      : rawMidpoint;
+    const id = entry.id.replace(/[^A-Za-z0-9_-]/g, "_");
     const filename = `scene-${String(index + 1).padStart(3, "0")}-${id}.jpg`;
     extractFrame(render, timestamp, path.join(framesDir, filename), `${id} | ${timestamp.toFixed(2)} s`);
     return { id, startSeconds: start, endSeconds: end, midpointSeconds: timestamp, frame: `scenes/${filename}` };
@@ -675,7 +698,7 @@ function writeRenderReview({ projectDir, render, reviewDir, check, checkExit, qa
 - For \`essence\`, only \`keep\` is required; other traits are context unless a transform rule is stated.
 - Compare at 8 equal relative positions. Reference analysis: \`${path.relative(ROOT, path.join(ROOT, "referencias", referenceConfig.id, "ANALYSIS.md"))}\`.
 - The reference video is ${reference ? "available" : "missing"}; reference-pair sheet: ${pairs ? "generated" : "not generated"}.
-- Transition strips: ${transitions?.reference?.sampledCutCount ?? "unknown"} reference cuts and ${transitions?.render?.sampledCutCount ?? "unknown"} render scene entries.`
+- Transition strips: ${transitions?.reference?.sampledCutCount ?? "unknown"} reference cuts and ${transitions?.render?.sampledCutCount ?? "unknown"} render cuts/beats.`
     : "- Reference: unknown (no frontmatter block). No reference-based fidelity check was applied.";
   const checkSummary = checkExit === 0 ? "passed" : `failed (exit ${checkExit})`;
   const authoringReview = authoring === "bespoke"
@@ -753,7 +776,8 @@ ${sceneLines.length ? sceneLines.join("\n") : "| unknown | unknown | unknown | n
 
 - [ ] Every scene's planned reading is visible in its frame; cite scene, second, and frame.
 - [ ] Occlusion: at every crossing (an orbit passing behind a body, particles behind a card or sphere, an object crossing in front of another) whatever is behind stays hidden; cite the crossing frames.
-- [ ] No two scenes rely on the same primary subject without a clear reason.
+- [ ] Recurring subjects, persistent worlds, and changes of subject serve the narrative; inspect unintended resets or discontinuities.
+- [ ] Motion and direction: check camera trajectory and easing, continuity without unintended jumps, choreography and causality, rhythm and intentional holds, start-to-end transformation coherence, sound serving motion without unnecessary cut hits, and narrative clarity.
 - [ ] The signature device stays within its declared usage rule.
 - [ ] Subtitles stay visible throughout narration (hidden only for large voice-synced on-screen words or explicit request), and any emphasis box/accent highlights key high-value words.
 - [ ] The piece has an identity of its own and does not read as somebody else's video.
@@ -781,7 +805,20 @@ Notes: ${brief.includes("reference:") ? "Review this artifact using only the bri
   fs.writeFileSync(path.join(reviewDir, "pairs.json"), `${JSON.stringify(pairs ?? [], null, 2)}\n`, "utf8");
 }
 
-function renderReview(projectDir, projectName, requestedRender) {
+// El check completo es lo más lento de la revisión: si el último pasó con este mismo contenido del proyecto, se reutiliza.
+async function currentCheck(projectDir) {
+  try {
+    const { studio, ...check } = JSON.parse(fs.readFileSync(path.join(projectDir, "renders", "check.json"), "utf8"));
+    if (studio?.sources && studio.sources === await projectDigest(projectDir)) {
+      console.log("Check: reused renders/check.json (it passed and the project has not changed since).");
+      return { check, checkExit: 0 };
+    }
+  } catch { /* Missing or unreadable: run it. */ }
+  const result = run(process.execPath, [IN_PROJECT, "check", projectDir, "--json"], { timeout: 15 * 60 * 1000 });
+  return { check: parseJson(result, "HyperFrames check", true), checkExit: result.status };
+}
+
+async function renderReview(projectDir, projectName, requestedRender) {
   const render = resolveRender(projectDir, projectName, requestedRender);
   const stem = path.basename(render, path.extname(render));
   const version = stem.match(/-v(\d{2})$/i)?.[1];
@@ -792,12 +829,11 @@ function renderReview(projectDir, projectName, requestedRender) {
   const referenceConfig = parseBriefReference(brief);
   const authoring = parseBriefAuthoring(brief);
 
-  const checkResult = run(process.execPath, [EN_PROJECT, "check", projectDir, "--json"], { timeout: 180000 });
-  const check = parseJson(checkResult, "HyperFrames check", true);
+  const { check, checkExit } = await currentCheck(projectDir);
   const qaResult = run(PYTHON, [QA_VIDEO, render, "--json"]);
   if (qaResult.status !== 0) throw new Error(`qa-video.py failed: ${qaResult.stderr || qaResult.stdout}`);
   const qa = parseJson(qaResult, "qa-video.py");
-  const timelineResult = run(process.execPath, [EN_PROJECT, "timeline", projectDir, "--json"]);
+  const timelineResult = run(process.execPath, [IN_PROJECT, "timeline", projectDir, "--json"]);
   if (timelineResult.status !== 0) throw new Error(`HyperFrames timeline failed: ${timelineResult.stderr || timelineResult.stdout}`);
   const timeline = parseJson(timelineResult, "HyperFrames timeline");
   const probe = probeVideo(render);
@@ -805,7 +841,10 @@ function renderReview(projectDir, projectName, requestedRender) {
   const analysisResult = run(process.execPath, [ANALYZE, render, "--mode", "render", "--output-dir", analysisDir], { timeout: 600000 });
   if (analysisResult.status !== 0) throw new Error(`Render analysis failed: ${analysisResult.stderr || analysisResult.stdout}`);
   const analysis = JSON.parse(fs.readFileSync(path.join(analysisDir, "analysis.json"), "utf8"));
-  const scenes = sceneEvidence(projectDir, render, timeline, reviewDir);
+  const storyboard = readText(path.join(projectDir, "STORYBOARD.md"));
+  const storyboardTiming = storyboard ? parseStoryboardTiming(storyboard) : { intervals: [] };
+  const timelineScenes = sceneRows(timeline);
+  const scenes = sceneEvidence(projectDir, render, timeline, reviewDir, storyboardTiming.intervals, probe.durationSeconds);
 
   const reference = referenceConfig.status === "configured" ? findReferenceSource(referenceConfig.id) : null;
   let pairs = null;
@@ -813,7 +852,16 @@ function renderReview(projectDir, projectName, requestedRender) {
   if (reference && referenceProbe?.durationSeconds && probe.durationSeconds) {
     pairs = sideBySideSheet(reference, render, referenceProbe.durationSeconds, probe.durationSeconds, reviewDir);
   }
-  const renderCuts = scenes.slice(1).map(scene => ({ id: scene.id, startSeconds: scene.startSeconds }));
+  const timelineCuts = timelineScenes.slice(1).map((row, index) => ({
+    id: String(row.id ?? `scene-${index + 2}`).replace(/[^A-Za-z0-9_-]/g, "_"),
+    startSeconds: row.absStart ?? row.start,
+  }));
+  const beatCuts = storyboardBeatCuts(
+    storyboardTiming.intervals,
+    timelineCuts.map(cut => cut.startSeconds),
+    probe.durationSeconds,
+  );
+  const renderCuts = [...timelineCuts, ...beatCuts].sort((a, b) => a.startSeconds - b.startSeconds);
   let referenceCuts = null;
   let referenceAnalysis = null;
   if (referenceConfig.id) {
@@ -839,7 +887,15 @@ function renderReview(projectDir, projectName, requestedRender) {
   };
   const transitionByScene = new Map((transitions.render.cuts ?? []).map(cut => [cut.id, cut.image]));
   scenes.forEach(scene => { scene.transitionImage = transitionByScene.get(scene.id) ?? null; });
-  const openings = openingEvidence(render, scenes, probe.durationSeconds);
+  const entryTargets = timelineScenes.map((row, index) => {
+    const id = String(row.id ?? `scene-${index + 1}`).replace(/[^A-Za-z0-9_-]/g, "_");
+    return {
+      id,
+      startSeconds: row.absStart ?? row.start,
+      transitionImage: transitionByScene.get(id) ?? null,
+    };
+  });
+  const openings = openingEvidence(render, entryTargets, probe.durationSeconds);
   fs.writeFileSync(path.join(reviewDir, "transitions.json"), `${JSON.stringify({
     schemaVersion: 1,
     frameRate: REVIEW_FPS,
@@ -857,16 +913,16 @@ function renderReview(projectDir, projectName, requestedRender) {
     missingAssets.push(`reference analysis for ${referenceConfig.id}`);
   }
   const blockers = collectBlockers({
-    checkExit: checkResult.status,
+    checkExit,
     missingAssets,
     renderDuration: probe.durationSeconds,
     compositionDuration: Number(timeline?.timeline?.duration) || null,
     frameRate: probe.frameRate,
     truePeakDbfs: qa?.audio?.truePeakDbfs,
-    declaredAudio: declaredAudioFromBrief(brief),
+    declaredAudio: briefAudio(brief).declared,
     hasAudio: qa?.video?.hasAudio ?? null,
   });
-  writeRenderReview({ projectDir, render, reviewDir, check, checkExit: checkResult.status, qa, timeline, probe, analysis, scenes, reference, pairs, transitions, openings, blockers, brief, referenceConfig, authoring });
+  writeRenderReview({ projectDir, render, reviewDir, check, checkExit, qa, timeline, probe, analysis, scenes, reference, pairs, transitions, openings, blockers, brief, referenceConfig, authoring });
   console.log(`Creative review saved to ${path.join(reviewDir, "REVIEW.md")}`);
   if (blockers.length) {
     console.error(`${blockers.length} blocker(s). See REVIEW.md.`);
@@ -883,7 +939,7 @@ try {
     ? await validateStoryboard(projectDir, args.round)
     : args.stage === "storyboard"
       ? await storyboardReview(projectDir, args.round)
-      : renderReview(projectDir, projectName, args.render);
+      : await renderReview(projectDir, projectName, args.render);
   process.exitCode = exitCode;
 } catch (error) {
   fail(error.message);
